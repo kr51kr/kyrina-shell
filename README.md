@@ -73,7 +73,7 @@ Some controls are experimental and may behave differently depending on your Wayl
 curl -fsSL https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/kyrina-0.5.2.fish | fish -s -- --all
 ```
 
-This runs the installer and requests permission for required packages through `pacman`. **Read the [installer source](./kyrina-0.5.2.fish) before piping it into your shell.** Do not run the whole installer as root.
+This runs the installer and requests permission for required packages through `pacman`. In an active Wayland session, it also offers to stop detected competing panels before starting Kyrina; it never intentionally terminates Hyprland/Niri. This is a one-time process switch, not a persistent change to compositor autostart settings. **Read the [installer source](./kyrina-0.5.2.fish) before piping it into your shell.** Do not run the whole installer as root.
 
 ### Safer: inspect and test first
 
@@ -107,7 +107,7 @@ qs -c kyrina-052
 | **Supporting tools** | Python, plus optional audio/network/Bluetooth/brightness utilities |
 | **Visual effects** | Shader support and compositor capabilities affect results |
 
-GPU-specific drivers **are not selected automatically**. Check hardware generation, kernel and firmware compatibility before installing drivers. The shell does not configure your bootloader or replace your compositor.
+The installer includes a Kyrina PNG and Fastfetch presets, installs a Fish startup hook, and leaves existing Fastfetch configuration untouched. Use `kyrina-fetch` to launch the branded preset. GPU-specific drivers **are not selected automatically**. Check hardware generation, kernel and firmware compatibility before installing drivers. The shell does not configure your bootloader or replace your compositor.
 
 ---
 
