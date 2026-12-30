@@ -47,6 +47,7 @@ Each profile has its own appearance preferences. Switch styles without having to
 |:--|:--|
 | **Glass & motion** | Translucent surfaces, adjustable colors, animated elements, configurable glass-style treatments. True background blur depends on compositor support. |
 | **Layout freedom** | Panel placement, module order, dock behavior, sizes and spacing, from broad presets to fine-grained adjustments. |
+| **Mac-style dock hover** | Cursor-following magnification with smooth falloff across neighboring icons, now included in the main Fish installer. |
 | **Everyday tools** | App launcher, pinned apps, calendar, media controls, CPU/RAM information and notification-related UI. |
 | **System controls** | Audio, microphone, network, Bluetooth and brightness integrations where the required services/tools are present. |
 | **Window management** | Workspace/window integration for Niri and Hyprland, subject to their supported interfaces. |
@@ -112,7 +113,7 @@ GPU-specific drivers **are not selected automatically**. Check hardware generati
 
 ## 🧪 Development status
 
-**Kyrina Shell 0.5.2 is a preview, not a stable release.**
+**Kyrina Shell 0.5.2 is a preview, not a stable release.** The integrated dock magnification change is published in the installer but has not yet been verified in a live Hyprland session.
 
 The self-contained Fish installer and project documentation are published. The implementation has undergone code-level checks, but **end-to-end testing in real Arch Linux sessions with Niri and Hyprland is still pending**. No claim is made that every module works on every setup.
 
