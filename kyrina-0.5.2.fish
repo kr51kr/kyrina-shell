@@ -5234,7 +5234,7 @@ if test -n "$target"
                 read -l -P "Enable Kyrina autostart in Hyprland? [y/N] " yn < /dev/tty
                 if contains -- "$yn" y Y yes YES
                     cp -n "$hypr" "$hypr.kyrina-backup"; or exit 1
-                    printf '\\n# Kyrina Shell\\nexec-once = qs -c kyrina-052\\n' >> "$hypr"
+                    printf '\n# Kyrina Shell\nexec-once = qs -c kyrina-052\n' >> "$hypr"
                 end
             end
         else if set -q NIRI_SOCKET
@@ -5243,7 +5243,7 @@ if test -n "$target"
                 read -l -P "Enable Kyrina autostart in Niri? [y/N] " yn < /dev/tty
                 if contains -- "$yn" y Y yes YES
                     cp -n "$niri" "$niri.kyrina-backup"; or exit 1
-                    printf '\\n// Kyrina Shell\\nspawn-at-startup "qs" "-c" "kyrina-052"\\n' >> "$niri"
+                    printf '\n// Kyrina Shell\nspawn-at-startup "qs" "-c" "kyrina-052"\n' >> "$niri"
                 end
             end
         end
