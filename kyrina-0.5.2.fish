@@ -50,7 +50,7 @@ if test "$mode" = --install; or test "$mode" = --try
         end
         echo 'Kyrina 0.5.2 · Installing core packages (confirmation required).'
         # Use the tty for confirmation even when this program is streamed by curl.
-        sudo pacman -S --needed quickshell qt6-svg qt6-shadertools python kitty fish ttf-inter papirus-icon-theme fastfetch linux-firmware mesa vulkan-icd-loader networkmanager bluez bluez-utils brightnessctl pipewire wireplumber pipewire-pulse playerctl pavucontrol xdg-desktop-portal wl-clipboard btop git < /dev/tty
+        sudo pacman -S --needed quickshell qt6-svg qt6-shadertools python kitty fish ttf-inter papirus-icon-theme fastfetch curl libnotify linux-firmware mesa vulkan-icd-loader networkmanager bluez bluez-utils brightnessctl pipewire wireplumber pipewire-pulse playerctl pavucontrol xdg-desktop-portal wl-clipboard btop git < /dev/tty
         or exit 1
         # Hardware-dependent NVIDIA/Intel/AMD drivers remain selectable in Kyrina Software.
     end
@@ -5226,6 +5226,48 @@ if test -n "$target"
         end
         if not test -e "$fish_dir/conf.d/kyrina-fastfetch.fish"
             cp -- "$target/kyrina-auto.fish" "$fish_dir/conf.d/kyrina-fastfetch.fish"; or exit 1
+        end
+        # Optional compositor autostart; back up before editing.
+        if set -q HYPRLAND_INSTANCE_SIGNATURE
+            set -l hypr "$kyrina_config/hypr/hyprland.conf"
+            if test -f "$hypr"; and not string match -q '*exec-once = qs -c kyrina-052*' -- (cat "$hypr")
+                read -l -P "Enable Kyrina autostart in Hyprland? [y/N] " yn < /dev/tty
+                if contains -- "$yn" y Y yes YES
+                    cp -n "$hypr" "$hypr.kyrina-backup"; or exit 1
+                    printf '\\n# Kyrina Shell\\nexec-once = qs -c kyrina-052\\n' >> "$hypr"
+                end
+            end
+        else if set -q NIRI_SOCKET
+            set -l niri "$kyrina_config/niri/config.kdl"
+            if test -f "$niri"; and not string match -q '*spawn-at-startup "qs" "-c" "kyrina-052"*' -- (cat "$niri")
+                read -l -P "Enable Kyrina autostart in Niri? [y/N] " yn < /dev/tty
+                if contains -- "$yn" y Y yes YES
+                    cp -n "$niri" "$niri.kyrina-backup"; or exit 1
+                    printf '\\n// Kyrina Shell\\nspawn-at-startup "qs" "-c" "kyrina-052"\\n' >> "$niri"
+                end
+            end
+        end
+        # Install a periodic notification-only update checker. No silent upgrades.
+        if type -q curl; and type -q systemctl
+            set -l update_root https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/updates
+            set -l units "$kyrina_config/systemd/user"
+            mkdir -p "$units"; or exit 1
+            for name in update-check.fish update-apply.fish
+                curl -fsSL "$update_root/$name" -o "$kyrina_data/$name"
+                or echo "Could not download optional updater: $name"
+            end
+            for name in kyrina-update-check.service kyrina-update-check.timer
+                curl -fsSL "$update_root/$name" -o "$units/$name"
+                or echo "Could not download optional unit: $name"
+            end
+            if test -s "$kyrina_data/update-check.fish"; and test -s "$units/kyrina-update-check.timer"
+                read -l -P "Enable update notifications every 6 hours? [y/N] " yn < /dev/tty
+                if contains -- "$yn" y Y yes YES
+                    systemctl --user daemon-reload
+                    systemctl --user enable --now kyrina-update-check.timer
+                    or echo "Could not enable update timer; run systemctl --user status kyrina-update-check.timer"
+                end
+            end
         end
         echo 'Kyrina Fastfetch ready: kyrina-fetch (Fish). Automatic in new Fish sessions.'
         echo 'Disable: set -Ux KYRINA_NO_FASTFETCH 1'
