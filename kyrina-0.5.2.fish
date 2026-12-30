@@ -2910,7 +2910,7 @@ function request(kind,id,target){
     else if(kind==="floating")command={ToggleWindowFloating:{id:id}}
     else if(kind==="full")command={FullscreenWindow:{id:id}}
     else return ""
-    return JSON.stringify({Action:command})+"\\n"
+    return JSON.stringify({Action:command})+"\n"
 }
 ' > "$kyrina_stage/Niri.js"; or exit 1
 printf '%s' 'pragma Singleton
