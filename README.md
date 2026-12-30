@@ -1,123 +1,180 @@
 <div align="center">
 
-# ✦ Kyrina Shell
+# ✦ KYRINA SHELL
 
-### Your desktop. Your atmosphere.
+### Make your desktop feel like yours.
 
-**A customizable, glass-inspired Wayland shell for Arch Linux.**
+**An expressive, deeply customizable Wayland desktop shell.**  
+*Designed for Arch Linux · Built with Quickshell · Made for Niri & Hyprland*
 
-[![Arch Linux](https://img.shields.io/badge/Arch_Linux-supported-1793D1?style=flat-square&logo=archlinux&logoColor=white)](https://archlinux.org/)
-[![Niri](https://img.shields.io/badge/Niri-preview-8B5CF6?style=flat-square)](https://github.com/YaLTeR/niri)
-[![Hyprland](https://img.shields.io/badge/Hyprland-preview-38BDF8?style=flat-square)](https://hypr.land/)
-[![Fish](https://img.shields.io/badge/Fish-shell-22C55E?style=flat-square)](https://fishshell.com/)
-[![Version](https://img.shields.io/badge/version-0.5.2_preview-6366F1?style=flat-square)](#project-status)
+[![Version](https://img.shields.io/badge/version-0.5.2_preview-8b5cf6?style=for-the-badge)](https://github.com/kr51kr/kyrina-shell)
+[![Arch](https://img.shields.io/badge/Arch_Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white)](https://archlinux.org)
+[![Fish](https://img.shields.io/badge/Fish_Shell-22c55e?style=for-the-badge)](https://fishshell.com)
+[![License](https://img.shields.io/badge/GPL--3.0--only-52525b?style=for-the-badge)](https://www.gnu.org/licenses/gpl-3.0.html)
 
-*Fluid motion · Translucent surfaces · Personal expression*
-
-[Установка](#-быстрая-установка) · [Возможности](#-возможности) · [English](#-english)
+**[Explore](#-the-experience) · [Features](#-what-makes-kyrina-different) · [Install](#-installation) · [Русский](#-на-русском) · [Status](#-development-status)**
 
 </div>
 
 ---
 
-## 🌌 Знакомьтесь, Kyrina
+## ◈ A desktop with character
 
-**Kyrina Shell** — проект на базе [Quickshell](https://quickshell.org/), который превращает обычный рабочий стол Wayland в персональное пространство.
+Kyrina is a customizable desktop shell for existing **Niri** and **Hyprland** Wayland sessions. It brings panels, a dock, application discovery, controls and personal settings into a single visual language.
 
-Вдохновлённая эстетикой **Caelestia**, **macOS** и современными интерфейсами с эффектами стекла, Kyrina объединяет выразительный дизайн и глубокую настройку. От размера дока до поведения Fish — интерфейс можно подстроить под себя.
+Inspired by the atmosphere of **Caelestia**, the clarity of **macOS**, and the expressive feel of glass-inspired interfaces, Kyrina aims to make customization feel as natural as using your desktop.
 
-> **Не просто тема оформления.** Kyrina — набор компонентов рабочего стола для уже запущенного Niri или Hyprland. Это не отдельный оконный менеджер и не полноценный дистрибутив.
+**Not a window manager. Not a Linux distribution.** Kyrina is the interface layer running alongside your compositor.
 
-## ✨ Возможности
+## ✧ The experience
 
-| | |
-|---|---|
-| 🪟 **Glass-inspired UI** | Полупрозрачные поверхности, акценты, анимации и настраиваемые эффекты стекла. Реальное размытие зависит от композитора. |
-| 🧭 **Три профиля** | **Orbit** — боковая панель; **Lumen** — верхняя панель и док; **Focus** — компактный рабочий стол. |
-| 🎛️ **Глубокая настройка** | Панели, док, размеры, цвета, анимации, виджеты и отдельные параметры профилей. |
-| 🚀 **Док и лаунчер** | Поиск приложений, закрепление избранного и работа с запущенными окнами. |
-| 🎵 **Центр управления** | Звук, сеть, Bluetooth, медиаплеер, календарь и системная информация при наличии необходимых служб. |
-| 🐟 **Fish + Kitty** | Настройка приглашения Fish и внешнего вида терминала из интерфейса Kyrina. |
-| 💻 **Niri + Hyprland** | Интеграция с рабочими пространствами и окнами через возможности композитора. |
-| 📦 **Software Center** | Выбор базовых программ и компонентов системы; установка с подтверждением. |
-| 💜 **Kyrina identity** | Фирменный знак и оформление Fastfetch. |
-| 🌍 **RU / EN** | Русский и английский интерфейс. |
+<table>
+<tr><th>◉ Orbit</th><th>◇ Lumen</th><th>⌁ Focus</th></tr>
+<tr>
+<td><b>Expressive</b><br/>Sidebar-oriented workspace with vivid accents and quick access to controls.</td>
+<td><b>Fluid</b><br/>Top bar and macOS-inspired dock for a spacious, familiar workflow.</td>
+<td><b>Intentional</b><br/>Compact panel and less visual clutter when your work needs the spotlight.</td>
+</tr>
+</table>
 
-### Три настроения — один рабочий стол
+Each profile has its own appearance preferences. Switch styles without having to rebuild your desktop from scratch.
 
-**Orbit** · Пространство и выразительная боковая панель.
+> **Screenshots are coming.** The project does not yet include verified captures from a real Niri/Hyprland session. We prefer to show actual results rather than misleading mockups.
 
-**Lumen** · Чистые линии, верхняя панель и док в духе macOS.
+## ✨ What makes Kyrina different
 
-**Focus** · Меньше отвлекающих деталей, больше места для работы.
+| Area | Highlights |
+|:--|:--|
+| **Glass & motion** | Translucent surfaces, adjustable colors, animated elements, configurable glass-style treatments. True background blur depends on compositor support. |
+| **Layout freedom** | Panel placement, module order, dock behavior, sizes and spacing, from broad presets to fine-grained adjustments. |
+| **Everyday tools** | App launcher, pinned apps, calendar, media controls, CPU/RAM information and notification-related UI. |
+| **System controls** | Audio, microphone, network, Bluetooth and brightness integrations where the required services/tools are present. |
+| **Window management** | Workspace/window integration for Niri and Hyprland, subject to their supported interfaces. |
+| **Terminal identity** | Kitty appearance and Fish prompt options, plus Kyrina-themed Fastfetch branding. |
+| **Personalization** | Independent profiles, custom HEX accents, wallpaper-related styling, RU/EN interface. |
+| **Software setup** | Optional package selection for common applications and system components, with confirmation before installation. |
 
-## ⚡ Быстрая установка
+### Details matter
 
-Для **Arch Linux** в терминале **Fish**, внутри сеанса **Niri или Hyprland**:
+Kyrina's design goal is to make **small controls feel as important as big choices**: overall density, panel proportions, individual colors, terminal details and interaction preferences should all be yours to adjust.
+
+Some controls are experimental and may behave differently depending on your Wayland compositor and installed services.
+
+---
+
+## ⚡ Installation
+
+**Target platform:** up-to-date Arch Linux, inside an active Niri or Hyprland session, using the **Fish** shell.
+
+### One command
 
 ```fish
 curl -fsSL https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/kyrina-0.5.2.fish | fish -s -- --all
 ```
 
-Команда загружает [установщик](./kyrina-0.5.2.fish), предлагает установку зависимостей через `pacman` и разворачивает Kyrina. **Перед выполнением рекомендуем изучить скрипт:** запуск кода напрямую из сети требует доверия к источнику.
+This runs the installer and requests permission for required packages through `pacman`. **Read the [installer source](./kyrina-0.5.2.fish) before piping it into your shell.** Do not run the whole installer as root.
 
-Запуск установленной оболочки:
+### Safer: inspect and test first
+
+```fish
+curl -fL -o kyrina-0.5.2.fish https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/kyrina-0.5.2.fish
+less kyrina-0.5.2.fish
+fish kyrina-0.5.2.fish --check
+fish kyrina-0.5.2.fish --try
+```
+
+After dependencies are available, install permanently with:
+
+```fish
+fish kyrina-0.5.2.fish --install
+```
+
+Start Kyrina:
 
 ```fish
 qs -c kyrina-052
 ```
 
-### Сначала попробовать
+### Requirements & compatibility
 
-Если хотите сначала проверить систему и конфигурацию:
+| Component | Notes |
+|:--|:--|
+| **OS** | Arch Linux |
+| **Compositor** | Niri or Hyprland (existing Wayland session) |
+| **Shell framework** | Quickshell + Qt 6 |
+| **Terminal** | Fish and Kitty |
+| **Supporting tools** | Python, plus optional audio/network/Bluetooth/brightness utilities |
+| **Visual effects** | Shader support and compositor capabilities affect results |
 
-```fish
-curl -fL -o kyrina-0.5.2.fish https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/kyrina-0.5.2.fish
-fish kyrina-0.5.2.fish --check
-fish kyrina-0.5.2.fish --try
-```
+GPU-specific drivers **are not selected automatically**. Check hardware generation, kernel and firmware compatibility before installing drivers. The shell does not configure your bootloader or replace your compositor.
 
-Для постоянной установки без автоматической установки пакетов используйте `fish kyrina-0.5.2.fish --install` после подготовки зависимостей.
+---
 
-## 🛠️ Требования
+## 🧪 Development status
 
-- Arch Linux с рабочим сеансом **Niri** или **Hyprland**
-- **Quickshell**, Qt 6, **Fish**, **Kitty**, Python
-- Дополнительные утилиты и службы для управления звуком, сетью, Bluetooth и яркостью
-- Для отдельных визуальных эффектов — поддержка со стороны композитора и графического стека
+**Kyrina Shell 0.5.2 is a preview, not a stable release.**
 
-Установка не подбирает автоматически специфичные для видеокарты драйверы. Проверьте их совместимость с вашим оборудованием и ядром отдельно.
+The self-contained Fish installer and project documentation are published. The implementation has undergone code-level checks, but **end-to-end testing in real Arch Linux sessions with Niri and Hyprland is still pending**. No claim is made that every module works on every setup.
 
-## 🚧 Project status
+- Back up your personal configuration before testing.
+- Test manually before adding Kyrina to compositor autostart.
+- Hardware controls require the relevant underlying services.
+- Real blur and glass effects depend on the compositor.
+- Expect rough edges and report reproducible issues.
 
-**Version 0.5.2 — Preview / Experimental**
+**Found a problem?** [Open an issue](https://github.com/kr51kr/kyrina-shell/issues) with your compositor/version, Quickshell version, logs and reproduction steps. Please remove secrets and private paths from logs.
 
-Исходный код и установщик опубликованы, но полноценное тестирование в реальных сеансах Arch Linux, Niri и Hyprland **ещё не завершено**. Некоторые функции могут требовать дополнительных зависимостей, а эффекты стекла могут выглядеть по-разному в разных композиторах.
+## 🗺️ Direction
 
-Перед установкой сохраните резервные копии пользовательских настроек. Не включайте автозапуск до успешной проверки.
+**Near term:** real-world Niri/Hyprland testing, compatibility fixes, reliable installation and verified screenshots.
 
-## 🇬🇧 English
+**Longer term:** more refined glass effects, smoother dock interactions, broader personalization, clearer settings UX and better hardware-aware setup.
 
-**Kyrina Shell** is an experimental, highly customizable [Quickshell](https://quickshell.org/) desktop shell for Arch Linux, designed for existing **Niri** and **Hyprland** sessions.
+These are goals, **not promised release dates**.
 
-Inspired by Caelestia, macOS, and translucent interface design, it brings together three distinct desktop profiles, a configurable dock and launcher, control panels, media widgets, and Fish/Kitty customization.
+---
 
-**Install from Fish** (review the script first):
+## 🇷🇺 На русском
+
+**Kyrina Shell** — экспериментальная, глубоко настраиваемая оболочка рабочего стола для **Arch Linux**, работающая поверх **Niri** или **Hyprland** на базе **Quickshell**.
+
+Её идея — соединить выразительный дизайн с контролем над мелочами: стеклянные поверхности, анимации, док, панель, управление системой, профили оформления, настройка **Fish + Kitty** и фирменный **Fastfetch**.
+
+### Три профиля
+
+- **Orbit** — боковая панель и яркие акценты.
+- **Lumen** — верхняя панель и док в духе macOS.
+- **Focus** — минимализм и максимум пространства для работы.
+
+### Установка через Fish
 
 ```fish
 curl -fsSL https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/kyrina-0.5.2.fish | fish -s -- --all
 ```
 
-Launch with `qs -c kyrina-052`. This is a **preview build**, not yet validated end-to-end on real Niri/Hyprland desktops. Compositor-specific effects and hardware integrations may vary.
+Перед запуском проверьте [код установщика](./kyrina-0.5.2.fish). Он может предложить установить системные пакеты. Для диагностики доступен режим `--check`, для пробного запуска — `--try`.
+
+После установки:
+
+```fish
+qs -c kyrina-052
+```
+
+**Важно:** версия 0.5.2 предварительная. Полная проверка в настоящих сеансах Niri/Hyprland пока не завершена. Сделайте резервную копию настроек и проверьте оболочку вручную перед включением автозапуска.
+
+Об ошибках можно сообщать в [Issues](https://github.com/kr51kr/kyrina-shell/issues).
 
 ---
 
 <div align="center">
 
-**Kyrina Shell** · *Make your desktop feel like yours.*
+### ✦ Kyrina Shell
+**Your space. Your flow. Your rules.**
 
-Built with 💜 for the Wayland community.
+*Crafted for the joy of making a desktop your own.*
 
-**GPL-3.0-only**
+[Source](./kyrina-0.5.2.fish) · [Issues](https://github.com/kr51kr/kyrina-shell/issues) · [Quickshell](https://quickshell.org/)
+
+<sub>Independent project · GPL-3.0-only · Not affiliated with Caelestia, Apple, Niri or Hyprland.</sub>
 
 </div>
