@@ -1,0 +1,25 @@
+name: Kyrina static checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Fish
+        run: sudo apt-get update && sudo apt-get install -y fish
+      - name: Fish syntax check
+        run: fish --no-execute kyrina-0.5.2.fish
+      - name: Extract embedded source
+        run: fish --no-config kyrina-0.5.2.fish --extract
+      - name: JavaScript tests
+        run: cd kyrina-0.5.2 && node tests.cjs
+      - name: Python syntax checks
+        run: python3 -m py_compile kyrina-0.5.2/*.py
+      - name: Check source files
+        run: |
+          test -s kyrina-0.5.2/shell.qml
+          test -s kyrina-0.5.2/Dock.qml
+          test -s kyrina-0.5.2/kyrina-fastfetch.png
