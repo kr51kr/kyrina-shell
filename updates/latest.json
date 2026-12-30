@@ -1,0 +1,6 @@
+{
+  "version": "0.5.2",
+  "installer": "releases/kyrina-0.5.2.fish",
+  "notes_ru": "Первый публичный выпуск: профили Orbit, Lumen, Focus, Fish/Kitty, Fastfetch и анимация дока.",
+  "notes_en": "Initial public preview: desktop profiles, Fish/Kitty, Fastfetch and dock magnification."
+}
