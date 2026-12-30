@@ -3,4 +3,4 @@ Description=Check for Kyrina Shell updates
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/share/kyrina/update-check.fish
+ExecStart=/usr/bin/fish %h/.local/share/kyrina/update-check.fish
