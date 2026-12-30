@@ -1,0 +1,11 @@
+[Unit]
+Description=Kyrina Shell update notifications
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=6h
+Persistent=true
+Unit=kyrina-update-check.service
+
+[Install]
+WantedBy=timers.target
