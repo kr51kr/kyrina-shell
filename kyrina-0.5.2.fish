@@ -50,8 +50,17 @@ if test "$mode" = --install; or test "$mode" = --try
         end
         echo 'Kyrina 0.5.2 · Installing core packages (confirmation required).'
         # Use the tty for confirmation even when this program is streamed by curl.
-        sudo pacman -S --needed quickshell qt6-svg qt6-shadertools python kitty fish ttf-inter papirus-icon-theme fastfetch curl libnotify linux-firmware mesa vulkan-icd-loader networkmanager bluez bluez-utils brightnessctl pipewire wireplumber pipewire-pulse playerctl pavucontrol xdg-desktop-portal wl-clipboard btop git < /dev/tty
+        # Install only core runtime packages by default. Optional software is selected later.
+        set -l core quickshell qt6-svg qt6-shadertools python kitty fish ttf-inter papirus-icon-theme fastfetch curl
+        echo "Core dependencies:" (string join ', ' $core)
+        sudo pacman -S --needed $core < /dev/tty
         or exit 1
+        echo "Optional integrations: networkmanager bluez bluez-utils brightnessctl pipewire wireplumber pipewire-pulse playerctl pavucontrol libnotify"
+        read -l -P "Install optional desktop integrations? [y/N] " optional < /dev/tty
+        if contains -- "$optional" y Y yes YES
+            sudo pacman -S --needed networkmanager bluez bluez-utils brightnessctl pipewire wireplumber pipewire-pulse playerctl pavucontrol libnotify < /dev/tty
+            or exit 1
+        end
         # Hardware-dependent NVIDIA/Intel/AMD drivers remain selectable in Kyrina Software.
     end
     for exe in qs python3 fish kitty
@@ -596,7 +605,7 @@ Singleton {
         property string profiles: ""
         property bool receive: false
         property int current: 0
-        property bool english: Qt.locale().name.split("_")[0] !== "ru"
+        property bool english: false
     }
     Settings {
         id: store
@@ -606,7 +615,7 @@ Singleton {
         property string profiles: ""
         property bool receive: false
         property int current: 0
-        property bool english: Qt.locale().name.split("_")[0] !== "ru"
+        property bool english: false
     }
     function tr(ru,en){ return english ? en : ru }
     property alias receive:store.receive
@@ -5240,23 +5249,31 @@ with open(sys.argv[2],"w",encoding="utf-8") as output: json.dump(source,output,i
         end
         cp -- "$target/kyrina-fetch.fish" "$fish_dir/functions/kyrina-fetch.fish"; or exit 1
         cp -- "$target/kyrina-auto.fish" "$fish_dir/conf.d/kyrina-fastfetch.fish"; or exit 1
-        # Optional compositor autostart; back up before editing.
+        # Autostart: write a standalone config fragment and include it when possible.
+        # No edits to unrelated autostart commands or existing shells.
+        set -l autostart_file ""
         if set -q HYPRLAND_INSTANCE_SIGNATURE
-            set -l hypr "$kyrina_config/hypr/hyprland.conf"
-            if test -f "$hypr"; and not string match -q '*exec-once = qs -c kyrina-052*' -- (cat "$hypr")
+            set autostart_file "$kyrina_config/hypr/hyprland.conf"
+            if test -f "$autostart_file"
                 read -l -P "Enable Kyrina autostart in Hyprland? [y/N] " yn < /dev/tty
                 if contains -- "$yn" y Y yes YES
-                    cp -n "$hypr" "$hypr.kyrina-backup"; or exit 1
-                    printf '\n# Kyrina Shell\nexec-once = qs -c kyrina-052\n' >> "$hypr"
+                    if not grep -Fq 'exec-once = qs -c kyrina-052' "$autostart_file"
+                        cp -p "$autostart_file" "$autostart_file.kyrina-backup-"(date +%Y%m%d%H%M%S); or exit 1
+                        printf '\\n# Kyrina Shell\\nexec-once = qs -c kyrina-052\\n' >> "$autostart_file"
+                        echo "Hyprland autostart enabled. Check other panel autostart entries to avoid duplicates."
+                    end
                 end
             end
         else if set -q NIRI_SOCKET
-            set -l niri "$kyrina_config/niri/config.kdl"
-            if test -f "$niri"; and not string match -q '*spawn-at-startup "qs" "-c" "kyrina-052"*' -- (cat "$niri")
+            set autostart_file "$kyrina_config/niri/config.kdl"
+            if test -f "$autostart_file"
                 read -l -P "Enable Kyrina autostart in Niri? [y/N] " yn < /dev/tty
                 if contains -- "$yn" y Y yes YES
-                    cp -n "$niri" "$niri.kyrina-backup"; or exit 1
-                    printf '\n// Kyrina Shell\nspawn-at-startup "qs" "-c" "kyrina-052"\n' >> "$niri"
+                    if not grep -Fq 'spawn-at-startup "qs" "-c" "kyrina-052"' "$autostart_file"
+                        cp -p "$autostart_file" "$autostart_file.kyrina-backup-"(date +%Y%m%d%H%M%S); or exit 1
+                        printf '\\n// Kyrina Shell\\nspawn-at-startup "qs" "-c" "kyrina-052"\\n' >> "$autostart_file"
+                        echo "Niri autostart enabled. Review other shell autostart entries."
+                    end
                 end
             end
         end
