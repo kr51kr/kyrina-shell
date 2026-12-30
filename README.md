@@ -111,6 +111,26 @@ The installer includes a Kyrina PNG and Fastfetch presets, installs a Fish start
 
 ---
 
+## 🔔 Autostart & update notifications
+
+The Fish installer can **optionally** configure autostart for the active compositor:
+
+- **Hyprland:** adds `exec-once = qs -c kyrina-052` to the existing `~/.config/hypr/hyprland.conf`.
+- **Niri:** adds `spawn-at-startup "qs" "-c" "kyrina-052"` to the existing `~/.config/niri/config.kdl`.
+- A backup is saved as `*.kyrina-backup` before editing. The installer asks first and does not disable other shell autostart entries.
+
+You can also opt into **update notifications** via a systemd user timer (every six hours). The checker reads [version metadata](./updates/latest.json) and shows a desktop notification with **what changed**, plus **Install** and **Later** actions. Choosing Install opens Kitty and asks for confirmation before executing a downloaded installer; there is **no unattended upgrade**.
+
+The update timer is not enabled unless you agree during installation. To disable it later:
+
+```fish
+systemctl --user disable --now kyrina-update-check.timer
+```
+
+The current published version is 0.5.2, so you will not receive an update notification until a newer version is released. This workflow has not yet been verified on a real Hyprland/Niri session.
+
+---
+
 ## 🧪 Development status
 
 **Kyrina Shell 0.5.2 is a preview, not a stable release.** The integrated dock magnification change is published in the installer but has not yet been verified in a live Hyprland session.
