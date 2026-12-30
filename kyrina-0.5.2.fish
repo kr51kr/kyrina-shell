@@ -5220,20 +5220,26 @@ if test -n "$target"
                 cp -- "$target/$asset" "$kyrina_data/$asset"; or exit 1
             end
         end
+        # Fastfetch JSON does not expand $HOME in logo.source reliably.
+        # Resolve the path explicitly, then atomically replace only Kyrina presets.
         for asset in kyrina-glass.jsonc kyrina-ascii.jsonc
-            if not test -e "$ff_dir/$asset"
-                cp -- "$target/$asset" "$ff_dir/$asset"; or exit 1
+            set -l temporary (mktemp "$ff_dir/.kyrina.XXXXXXXX"); or exit 1
+            python3 -c 'import json,sys,pathlib
+source=json.load(open(sys.argv[1],encoding="utf-8"))
+source["logo"]["source"]=str(pathlib.Path(sys.argv[3]).expanduser().resolve()/("kyrina-fastfetch.png" if "glass" in sys.argv[1] else "kyrina-logo.ansi"))
+with open(sys.argv[2],"w",encoding="utf-8") as output: json.dump(source,output,indent=2)
+' "$target/$asset" "$temporary" "$kyrina_data"
+            or begin
+                rm -f "$temporary"
+                exit 1
             end
+            mv -f -- "$temporary" "$ff_dir/$asset"; or exit 1
         end
         if not test -e "$ff_dir/config.jsonc"
             cp -- "$target/kyrina-ascii.jsonc" "$ff_dir/config.jsonc"; or exit 1
         end
-        if not test -e "$fish_dir/functions/kyrina-fetch.fish"
-            cp -- "$target/kyrina-fetch.fish" "$fish_dir/functions/kyrina-fetch.fish"; or exit 1
-        end
-        if not test -e "$fish_dir/conf.d/kyrina-fastfetch.fish"
-            cp -- "$target/kyrina-auto.fish" "$fish_dir/conf.d/kyrina-fastfetch.fish"; or exit 1
-        end
+        cp -- "$target/kyrina-fetch.fish" "$fish_dir/functions/kyrina-fetch.fish"; or exit 1
+        cp -- "$target/kyrina-auto.fish" "$fish_dir/conf.d/kyrina-fastfetch.fish"; or exit 1
         # Optional compositor autostart; back up before editing.
         if set -q HYPRLAND_INSTANCE_SIGNATURE
             set -l hypr "$kyrina_config/hypr/hyprland.conf"
