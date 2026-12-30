@@ -1618,7 +1618,8 @@ PanelWindow {
         x:4;y:4
         Btn {
             width:bar.unit-10;height:width
-            glyph:"star";active:true;px:23;tip:Desk.tr("Приложения","Applications")
+            glyph:"";active:true;px:23;tip:Desk.tr("Приложения Kyrina","Kyrina applications")
+            Image { anchors.centerIn:parent; width:27;height:27;fillMode:Image.PreserveAspectFit;source:Qt.resolvedUrl("kyrina-fastfetch.png") }
             onClicked:bar.panel("apps")
         }
         Btn {
@@ -1919,9 +1920,20 @@ PanelWindow {
                         else if(dock.hoverIndex===icon.index)dock.hoverIndex=-1
                     }
                 }
-                TapHandler {
-                    onTapped:{
-                        if(icon.modelData.windows?.length&&Desk.p.clickSwitch)Wm.cycle(icon.modelData.windows)
+                MouseArea {
+                    anchors.fill:parent
+                    acceptedButtons:Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                    onClicked:function(mouse){
+                        if(mouse.button===Qt.RightButton){
+                            if(icon.modelData.app){dock.hoverIndex=-1;Desk.pin(icon.modelData.app)}
+                            return
+                        }
+                        if(mouse.button===Qt.MiddleButton){
+                            if(icon.index===1)Desk.terminal()
+                            else if(icon.modelData.app)Desk.runApp(icon.modelData.app)
+                            return
+                        }
+                        if(icon.modelData.windows?.length && Desk.p.clickSwitch)Wm.cycle(icon.modelData.windows)
                         else if(icon.modelData.app)Desk.runApp(icon.modelData.app)
                         else if(icon.modelData.live)Wm.cycle(icon.modelData.windows)
                         else if(icon.index===2)Desk.show("windows",dock.screen)
@@ -1929,11 +1941,6 @@ PanelWindow {
                         else Desk.show(icon.index===0?"apps":"settings",dock.screen)
                     }
                 }
-                TapHandler {acceptedButtons:Qt.MiddleButton;onTapped:{
-                    if(icon.index===1)Desk.terminal()
-                    else if(icon.modelData.app)Desk.runApp(icon.modelData.app)
-                }}
-                TapHandler {acceptedButtons:Qt.RightButton;onTapped:if(icon.modelData.app){dock.hoverIndex=-1;Desk.pin(icon.modelData.app)}}
             }
         }
     }
