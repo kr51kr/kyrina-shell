@@ -1804,7 +1804,11 @@ PanelWindow {
     readonly property int depth:sz+24+Math.ceil(Desk.p.zoom*sz/100)
     readonly property int length:n*sz+(n-1)*gap+34
     property int hoverIndex:-1
-    onIconsChanged:hoverIndex=-1
+    // Continuous macOS-like magnification follows the cursor, not just the hovered cell.
+    property real hoverCoordinate:-10000
+    property bool magnifyActive:false
+    readonly property real magnifyRadius:Math.max(sz+gap, (sz+gap)*2.35)
+    onIconsChanged:{hoverIndex=-1;hoverCoordinate=-10000;magnifyActive=false}
     property bool revealed:false
     readonly property bool raised:!Desk.p.autoHide || revealed
     color:"transparent"
@@ -1845,13 +1849,29 @@ PanelWindow {
         y:dock.side?0:(dock.raised?parent.height-height-dock.inset:parent.height-dock.trigger)
         Behavior on x {NumberAnimation{duration:Desk.p.motion;easing.type:Easing.OutCubic}}
         Behavior on y {NumberAnimation{duration:Desk.p.motion;easing.type:Easing.OutCubic}}
+        HoverHandler {
+            id:macHover
+            onPointChanged:{
+                dock.hoverCoordinate=dock.side?point.position.y:point.position.x
+                dock.magnifyActive=true
+            }
+            onHoveredChanged:{
+                dock.magnifyActive=hovered
+                if(!hovered)dock.hoverCoordinate=-10000
+            }
+        }
         Repeater {
             model:dock.icons
             Item {
                 id:icon
                 required property int index
                 required property var modelData
-                property real proximity:dock.hoverIndex<0?0:Math.max(0,1-Math.abs(dock.hoverIndex-index)*(1-Desk.p.zoomSpread/100))
+                readonly property real iconCenter:17+index*(dock.sz+dock.gap)+dock.sz/2
+                readonly property real proximity:{
+                    if(!dock.magnifyActive)return 0
+                    const t=Math.max(0,1-Math.abs(dock.hoverCoordinate-iconCenter)/dock.magnifyRadius)
+                    return t*t*(3-2*t)
+                }
                 readonly property real offset:proximity*dock.sz*Desk.p.zoom/200
                 width:dock.sz;height:width
                 x:dock.side?11:17+index*(width+dock.gap)
@@ -1865,7 +1885,7 @@ PanelWindow {
                     scale:1+icon.proximity*Desk.p.zoom/100
                     x:dock.side?icon.offset*(dock.leftEdge?1:-1):0
                     y:dock.side?0:-icon.offset
-                    Behavior on scale {NumberAnimation{duration:Desk.p.motion;easing.type:Easing.OutCubic}}
+                    Behavior on scale {NumberAnimation{duration:Math.max(90,Desk.p.motion);easing.type:Easing.OutCubic}}
                     Behavior on x {NumberAnimation{duration:Desk.p.motion}}
                     Behavior on y {NumberAnimation{duration:Desk.p.motion}}
                     Image {
