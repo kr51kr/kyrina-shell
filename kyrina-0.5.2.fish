@@ -5230,59 +5230,7 @@ if test -n "$target"
         echo 'Kyrina Fastfetch ready: kyrina-fetch (Fish). Automatic in new Fish sessions.'
         echo 'Disable: set -Ux KYRINA_NO_FASTFETCH 1'
         echo 'Запуск / Start · qs -c kyrina-052'
-        # Only stop known panel/shell processes after explicit confirmation.
-        # Never terminate the compositor or unrelated Wayland clients.
-        if test "$with_deps" = true; and set -q WAYLAND_DISPLAY
-            set -l competitors
-            for entry in (ps -eo pid=,args= | string trim)
-                set -l parts (string split -m1 ' ' -- "$entry")
-                set -l pid "$parts[1]"
-                if not string match -qr '^[0-9]+ and set -q WAYLAND_DISPLAY
-            if set -q NIRI_SOCKET; or set -q HYPRLAND_INSTANCE_SIGNATURE
-                echo 'Starting Kyrina in your Wayland session.'
-                qs -c kyrina-052
-            end
-        end
-    end
-    exit 0
-end
-echo 'Kyrina 0.5.2 · Ctrl+C to stop / Ctrl+C для остановки'
-qs -p "$kyrina_stage/shell.qml"
-exit $status
-# End of Kyrina Shell 0.5.2 -- "$pid"
-                    continue
-                end
-                if test "$pid" = "$fish_pid"
-                    continue
-                end
-                if string match -qr '(^|/)(waybar|eww)( |$)' -- "$entry"; or string match -qr '(^|/)(qs|quickshell) .*?(-c |--config )?(caelestia|noctalia|end4|ags|kyrina-0[0-9]|kyrina-05[0-9])' -- "$entry"
-                    set -a competitors "$pid"
-                end
-            end
-            if test (count $competitors) -gt 0
-                echo 'Detected other panel processes (PIDs):' (string join ', ' $competitors)
-                read -l -P 'Stop these panels and activate Kyrina? [y/N] ' answer < /dev/tty
-                if string match -qr '^(y|Y|yes|YES) and set -q WAYLAND_DISPLAY
-            if set -q NIRI_SOCKET; or set -q HYPRLAND_INSTANCE_SIGNATURE
-                echo 'Starting Kyrina in your Wayland session.'
-                qs -c kyrina-052
-            end
-        end
-    end
-    exit 0
-end
-echo 'Kyrina 0.5.2 · Ctrl+C to stop / Ctrl+C для остановки'
-qs -p "$kyrina_stage/shell.qml"
-exit $status
-# End of Kyrina Shell 0.5.2 -- "$answer"
-                    for pid in $competitors
-                        kill -TERM "$pid" 2>/dev/null
-                    end
-                else
-                    echo 'Other panels left running; Kyrina can overlap them.'
-                end
-            end
-        end
+        # Avoid force-stopping unrelated processes. Existing panels can be stopped manually.
         if test "$with_deps" = true; and set -q WAYLAND_DISPLAY
             if set -q NIRI_SOCKET; or set -q HYPRLAND_INSTANCE_SIGNATURE
                 echo 'Starting Kyrina in your Wayland session.'
