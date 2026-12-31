@@ -29,6 +29,12 @@ PanelWindow {
         id:barEntrance
         NumberAnimation {targets:[rail,head,tail];property:"opacity";from:0;to:1;
             duration:Math.max(160,Desk.p.motion);easing.type:Easing.OutCubic}
+        NumberAnimation {targets:[railSlide,headSlide,tailSlide];property:"y";
+            from:bar.vertical?0:-bar.unit;to:0;duration:Math.max(160,Desk.p.motion);
+            easing.type:Easing.OutCubic}
+        NumberAnimation {targets:[railSlide,headSlide,tailSlide];property:"x";
+            from:bar.vertical?(bar.fromRight?bar.unit:-bar.unit):0;to:0;
+            duration:Math.max(160,Desk.p.motion);easing.type:Easing.OutCubic}
     }
     component Strip:Grid {
         // Only constrain the fixed axis; zeros forced a 0-cell grid at startup.
@@ -40,6 +46,7 @@ PanelWindow {
         spacing:Desk.p.stripGap
     }
     Surface {id:rail;anchors.fill:parent
+        transform:Translate {id:railSlide}
         optical:true
         readonly property real sw:Math.max(1,bar.screen?.width||1920)
         readonly property real sh:Math.max(1,bar.screen?.height||1080)
@@ -48,6 +55,7 @@ PanelWindow {
     }
     Strip {
         id:head
+        transform:Translate {id:headSlide}
         x:4;y:4
         Btn {
             width:bar.unit-10;height:width
@@ -107,6 +115,7 @@ PanelWindow {
     }
     Item {
         id:tail
+        transform:Translate {id:tailSlide}
         width:bar.vertical?bar.inside:Math.min(content.width,Math.max(0,bar.extent-head.width-24))
         height:bar.vertical?Math.min(content.height,Math.max(0,bar.extent-head.height-24)):bar.inside
         x:bar.width-width-4;y:bar.height-height-4;clip:true
