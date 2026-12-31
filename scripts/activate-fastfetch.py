@@ -67,6 +67,27 @@ def get_operations(home, root, shell):
     for name, dst in assets.items():
         files[dst] = safe_read(shell / name)
 
+    # One shared Kyrina icon for icon themes and the application launcher.
+    share = Path(os.environ.get("XDG_DATA_HOME", str(home / ".local" / "share"))).expanduser()
+    files[share / "icons" / "hicolor" / "64x64" / "apps" / "kyrina-shell.png"] = (
+        safe_read(shell / "kyrina-fastfetch.png")
+    )
+    desktop_entry = """[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Kyrina Settings
+Name[ru]=Настройки Kyrina
+Comment=Open the Kyrina Shell settings
+Comment[ru]=Открыть настройки Kyrina Shell
+Exec=qs ipc call kyrina settings
+TryExec=qs
+Icon=kyrina-shell
+Terminal=false
+Categories=Settings;System;
+StartupNotify=false
+"""
+    files[share / "applications" / "kyrina-settings.desktop"] = desktop_entry.encode("utf-8")
+
     for variant in ("ascii", "glass"):
         source = shell / ("kyrina-" + variant + ".jsonc")
         raw = safe_read(source)
@@ -128,10 +149,14 @@ def get_operations(home, root, shell):
 
 
 def backup_path(path, home, config):
+    share = Path(os.environ.get("XDG_DATA_HOME", str(home / ".local" / "share"))).expanduser()
     try:
         return Path("config") / path.relative_to(config)
     except ValueError:
-        return Path("data") / path.relative_to(home / ".local" / "share" / "kyrina")
+        try:
+            return Path("data") / path.relative_to(home / ".local" / "share" / "kyrina")
+        except ValueError:
+            return Path("share") / path.relative_to(share)
 
 
 def replace_atomic(path, content):
