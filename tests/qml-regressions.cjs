@@ -10,7 +10,7 @@ assert.match(atlas, /active:Boolean\(slotItem\.modelData\.focused \?\? false\)/)
 
 const cal = read("CalendarBox.qml");
 assert.match(cal, /clockNow:new Date\(\)/);
-assert.match(cal, /cal\.clockNow\.getFullYear\(\)/);
+assert.match(cal, /clockNow\.getFullYear\(\)/);
 assert.doesNotMatch(cal, /\b20(?:22|23|24|25|26|27)\b/);
 
 const wm = read("Wm.qml");
