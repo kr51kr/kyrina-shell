@@ -138,28 +138,60 @@ Singleton {
     function reset(){record(Logic.defaults(index),"")}
     readonly property var inks:["#bca8ff","#ffb497","#76e0d1","#9fc8ff","#ef98c8","#d7e286","#e6e5ed"]
     readonly property var lightInks:["#6445ab","#a74425","#006c61","#275a9d","#9c3769","#526409","#353248"]
+    // External wallpaper adapters report the actual image displayed by the compositor.
+    // Sources: swww, hyprpaper, swaybg and Waypaper. No image-processing packages.
+    property var externalWallpapers: ({})
+    readonly property var externalWallpaperData:
+        externalWallpapers[Wm.output] || externalWallpapers.default ||
+        Object.values(externalWallpapers)[0] || null
+    readonly property string externalWallpaper: externalWallpaperData?.url || ""
+    readonly property string paletteImage: p.wallpaper===3 ? p.photo :
+        p.wallpaper===4 ? externalWallpaper : ""
+    readonly property bool useWallpaperPalette: (p.wallpaper===4 || p.autoTint) &&
+        (p.wallpaper===3 || p.wallpaper===4) && paletteImage.length>0
+    Process {
+        id: wallpaperWatcher
+        command:["python3","-u",Quickshell.shellPath("wallpaper-watch.py")]
+        running:root.p.wallpaper===4
+        stdout:SplitParser {
+            onRead:line=>{
+                try {
+                    const payload=JSON.parse(line)
+                    if(payload.wallpapers && typeof payload.wallpapers==="object")
+                        root.externalWallpapers=payload.wallpapers
+                }catch(error){console.warn("Kyrina wallpaper watcher:",error)}
+            }
+        }
+    }
     ColorQuantizer {
         id: quant
-        source: root.p.autoTint && root.p.wallpaper===3 ? root.p.photo : ""
-        depth: 3
+        source: root.useWallpaperPalette ? root.paletteImage : ""
+        depth: 4
         rescaleSize: 64
     }
     function autoColor() {
-        const c=quant.colors
-        let candidate=null, best=-1
-        for(let i=0;i<c.length;i++) {
-            const a=c[i]
-            const score=a.hslSaturation-Math.abs(a.hslLightness-0.55)*0.4
-            if(score>best && a.hslHue>=0){best=score;candidate=a}
+        const colors=quant.colors || []
+        let chosen=null
+        let best=-100
+        for(let i=0;i<colors.length;i++){
+            const c=colors[i]
+            if(!c || c.hslHue<0 || c.hslSaturation<0.14)continue
+            const light=c.hslLightness
+            const score=c.hslSaturation*1.25-Math.abs(light-0.52)*0.42
+            if(score>best){best=score;chosen=c}
         }
-        return candidate ? Qt.hsla(candidate.hslHue,0.62,p.light?0.33:0.76,1) : baseAccent
+        return chosen ? Qt.hsla(chosen.hslHue,Math.max(0.58,Math.min(0.88,chosen.hslSaturation)),
+            p.light?0.36:0.69,1) : baseAccent
     }
     readonly property color baseAccent: (p.light?lightInks:inks)[p.autoTint ? ([0,1,2,p.tint,p.tint,3,1][p.wallpaper]??p.tint) : p.tint]
-    readonly property color accent: p.autoTint && p.wallpaper===3 && p.photo ? autoColor() :
+    readonly property color accent: useWallpaperPalette ? autoColor() :
         !p.autoTint && /^#[0-9a-fA-F]{6}$/.test(p.customAccent) ? p.customAccent : baseAccent
     readonly property color fg: p.light ? "#201d2e" : "#f6f4ff"
-    readonly property color mute: p.light ? "#5e5a70" : "#c1bed1"
-    readonly property color bg: Qt.tint(p.light?"#fbfafc":"#100f18",alphaColor(accent,p.panelTint/100))
+    readonly property color mute: useWallpaperPalette ? Qt.tint(p.light?"#5e5a70":"#c9c1d2",alphaColor(accent,0.18)) :
+        (p.light ? "#5e5a70" : "#c1bed1")
+    readonly property color bg: useWallpaperPalette ?
+        Qt.tint(p.light?"#faf9fa":"#101014",alphaColor(accent,p.light?0.14:0.22)) :
+        Qt.tint(p.light?"#fbfafc":"#100f18",alphaColor(accent,p.panelTint/100))
     readonly property color ink: accent.r*0.299+accent.g*0.587+accent.b*0.114 < 0.56 ? "#ffffff" : "#181526"
     readonly property color card: alphaColor(fg,p.cardFill/100)
     readonly property color subtle: alphaColor(accent,0.15)
