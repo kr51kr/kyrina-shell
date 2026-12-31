@@ -40,4 +40,30 @@ assert.match(overlay, /transform:Translate/);
 assert.match(overlay, /sheetSlide\.y=-46/);
 assert.match(overlay, /width:sheet\.width\/ratio/);
 
+const bar = read("Bar.qml");
+assert.match(bar, /columns:bar\.vertical\?1:-1/);
+assert.match(bar, /rows:bar\.vertical\?-1:1/);
+assert.match(bar, /id:barEntrance/);
+assert.match(bar, /id:railSlide/);
+
+const backdrop = read("Backdrop.qml");
+assert.match(backdrop, /Desk\.externalWallpaper/);
+
+assert.match(desk, /id: wallpaperWatcher/);
+assert.match(desk, /root\.p\.wallpaper===4/);
+assert.match(desk, /id: quant/);
+assert.match(desk, /readonly property color accent: useWallpaperPalette/);
+assert.match(desk, /readonly property color bg: useWallpaperPalette/);
+
+assert.match(overlay, /property bool activeHere:false/);
+assert.match(overlay, /function syncVisibility\(/);
+assert.doesNotMatch(overlay, /readonly property bool activeHere:Desk\.owner===screen/);
+
+for(const page of ["Studio.qml","QuickSetup.qml","GlassSettings.qml","SessionSettings.qml"]){
+    const qml = read(page);
+    assert.match(qml, /kyrina-fastfetch\.png/);
+    assert.doesNotMatch(qml, /glyph:"star"/);
+}
+assert.match(dock, /id:dockEntrance/);
+
 console.log("QML regression contract checks passed (static only).");
