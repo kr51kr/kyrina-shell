@@ -25,7 +25,7 @@ jobs:
           test -s kyrina-0.5.2/kyrina-fastfetch.png
       - name: Verify packaged QML matches published sources
         run: |
-          for f in Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml; do
+          for f in Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml Studio.qml kyrina-primary.fish; do
             diff -u "src/$f" "kyrina-0.5.2/$f"
           done
       - name: Run QML regression contract tests
