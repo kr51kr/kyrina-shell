@@ -3406,6 +3406,7 @@ PanelWindow {
 }
 ' > "$kyrina_stage/Toast.qml"; or exit 1
 printf '%s' 'import QtQuick
+import Quickshell
 Column {
     spacing:12
     Row {
@@ -4312,7 +4313,7 @@ if set -q HYPRLAND_INSTANCE_SIGNATURE
     set entry "exec-once = qs -c kyrina-052"
 else if set -q NIRI_SOCKET
     set file "$config/niri/config.kdl"
-    set entry spawn-at-startup "qs" "-c" "kyrina-052"
+    set entry "spawn-at-startup \"qs\" \"-c\" \"kyrina-052\""
 else
     echo "Open this tool inside Hyprland or Niri."
     exit 1
