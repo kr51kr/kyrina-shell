@@ -9,7 +9,7 @@ Column {
         Desk.tr("Оформление","Appearance"),Desk.tr("Панель","Panel"),Desk.tr("Док","Dock"),
         Desk.tr("Обои","Wallpaper"),Desk.tr("Виджеты","Widgets"),Desk.tr("Терминал","Terminal"),
         "Liquid Glass",Desk.tr("Сеанс","Session"),Desk.tr("Быстро","Quick setup"),Desk.tr("Все параметры","All settings"),"Fish",Desk.tr("Установка","Software")]
-    readonly property var glyphs:["tune","panel","dock","wallpaper","grid","terminal","drop","bell","star","search","fish","package"]
+    readonly property var glyphs:["tune","panel","dock","wallpaper","grid","terminal","drop","bell","grid","search","fish","package"]
     readonly property var blocks:({clock:Desk.tr("Время","Time"),song:Desk.tr("Плеер","Player"),status:Desk.tr("Звук","Sound"),battery:Desk.tr("Батарея","Battery"),tray:Desk.tr("Трей","Tray")})
     readonly property var labels: ["Iris", "Ember", "Lagoon", "Sky", "Peony", "Lime", "Silver"]
     function findSetting(){Desk.catalog(-1,false);Qt.callLater(advanced.startSearch)}
@@ -20,7 +20,8 @@ Column {
     Row {
         id:top
         width:parent.width;spacing:6
-        Glyph {glyph:"star";px:22;ink:Desk.accent;anchors.verticalCenter:parent.verticalCenter}
+        Image {width:24;height:24;fillMode:Image.PreserveAspectFit;
+            source:Qt.resolvedUrl("kyrina-fastfetch.png");anchors.verticalCenter:parent.verticalCenter}
         Txt {
             text:"Kyrina    /    "+Desk.names[Desk.index]+"    ·    "+Wm.name
             width:Math.max(0,parent.width-247)
@@ -250,11 +251,17 @@ Column {
                                 required property int index
                                 required property string modelData
                                 text:modelData;active:index===Desk.p.wallpaper;soft:!active
-                                onClicked:Desk.set("wallpaper",index)
+                                onClicked:if(index===4)Desk.apply({wallpaper:index,autoTint:true});else Desk.set("wallpaper",index)
                             }
                         }
                     }
                     Range {visible:Desk.p.wallpaper!==4;field:"shade";label:Desk.tr("Затемнение","Dimming");hi:75}
+                    Hint {
+                        visible:Desk.p.wallpaper===4
+                        text:Desk.externalWallpaper ?
+                            Desk.tr("Акцент панели и дока автоматически берётся из внешних обоев.","Panel and dock colors automatically follow your external wallpaper.") :
+                            Desk.tr("Путь к внешним обоям пока не найден. Поддерживаются swww, hyprpaper, swaybg и Waypaper.","Wallpaper path not detected yet. Supported: swww, hyprpaper, swaybg and Waypaper.")
+                    }
                     Hint {
                         text:Desk.p.wallpaper===4?
                             Desk.tr("Режим для внешнего менеджера обоев. Если виджеты перекрыты, отключите их или используйте встроенный фон.","External wallpaper managers can cover desktop widgets."):
