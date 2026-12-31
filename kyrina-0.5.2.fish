@@ -5318,30 +5318,31 @@ with open(sys.argv[2],"w",encoding="utf-8") as output: json.dump(source,output,i
         cp -- "$target/kyrina-fetch.fish" "$fish_dir/functions/kyrina-fetch.fish"; or exit 1
         cp -- "$target/kyrina-auto.fish" "$fish_dir/conf.d/kyrina-fastfetch.fish"; or exit 1
         cp -- "$target/kyrina-primary.fish" "$kyrina_data/kyrina-primary.fish"; or exit 1
-        # Autostart: write a standalone config fragment and include it when possible.
-        # No edits to unrelated autostart commands or existing shells.
-        set -l autostart_file ""
-        if set -q HYPRLAND_INSTANCE_SIGNATURE
-            set autostart_file "$kyrina_config/hypr/hyprland.conf"
-            if test -f "$autostart_file"
-                read -l -P "Enable Kyrina autostart in Hyprland? [y/N] " yn < /dev/tty
-                if contains -- "$yn" y Y yes YES
-                    if not grep -Fq 'exec-once = qs -c kyrina-052' "$autostart_file"
-                        cp -p "$autostart_file" "$autostart_file.kyrina-backup-"(date +%Y%m%d%H%M%S); or exit 1
-                        printf '\\n# Kyrina Shell\\nexec-once = qs -c kyrina-052\\n' >> "$autostart_file"
-                        echo "Hyprland autostart enabled. Check other panel autostart entries to avoid duplicates."
-                    end
-                end
+        # Install handover helper before changing autostart.
+        set -l handover "$kyrina_data/switch-shell.py"
+        curl -fsSL https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/scripts/switch-shell.py -o "$handover"
+        or begin
+            echo "Kyrina: cannot download panel handover; leaving autostart unchanged." >&2
+            set handover ""
+        end
+        if test -n "$handover"
+            set -l autostart_file ""
+            set -l autostart_line ""
+            if set -q HYPRLAND_INSTANCE_SIGNATURE
+                set autostart_file "$kyrina_config/hypr/hyprland.conf"
+                set autostart_line "exec-once = python3 $handover"
+            else if set -q NIRI_SOCKET
+                set autostart_file "$kyrina_config/niri/config.kdl"
+                set autostart_line "spawn-at-startup \"python3\" \"$handover\""
             end
-        else if set -q NIRI_SOCKET
-            set autostart_file "$kyrina_config/niri/config.kdl"
             if test -f "$autostart_file"
-                read -l -P "Enable Kyrina autostart in Niri? [y/N] " yn < /dev/tty
+                echo "Kyrina can start automatically and gracefully stop recognized panels (Waybar, Eww, AGS, known Quickshell configs)."
+                read -l -P "Enable Kyrina as primary panel at login? [y/N] " yn < /dev/tty
                 if contains -- "$yn" y Y yes YES
-                    if not grep -Fq 'spawn-at-startup "qs" "-c" "kyrina-052"' "$autostart_file"
+                    if not grep -Fq "$handover" "$autostart_file"
                         cp -p "$autostart_file" "$autostart_file.kyrina-backup-"(date +%Y%m%d%H%M%S); or exit 1
-                        printf '\\n// Kyrina Shell\\nspawn-at-startup "qs" "-c" "kyrina-052"\\n' >> "$autostart_file"
-                        echo "Niri autostart enabled. Review other shell autostart entries."
+                        printf '\n# Kyrina primary shell\n%s\n' "$autostart_line" >> "$autostart_file"
+                        echo "Kyrina primary autostart configured."
                     end
                 end
             end
@@ -5375,7 +5376,11 @@ with open(sys.argv[2],"w",encoding="utf-8") as output: json.dump(source,output,i
         if test "$with_deps" = true; and set -q WAYLAND_DISPLAY
             if set -q NIRI_SOCKET; or set -q HYPRLAND_INSTANCE_SIGNATURE
                 echo 'Starting Kyrina in your Wayland session.'
-                qs -c kyrina-052
+                if test -f "$kyrina_data/switch-shell.py"
+                    python3 "$kyrina_data/switch-shell.py"
+                else
+                    qs -c kyrina-052
+                end
             end
         end
     end
