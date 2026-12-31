@@ -38,7 +38,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           p = Path("assets/kyrina-logo.png").read_bytes()
-          assert p[:8] == b"\\x89PNG\\r\\n\\x1a\\n"
+          assert p[:8] == b"\x89PNG\r\n\x1a\n"
           assert len(p) > 1000
           print("Kyrina logo matches packaged PNG")
           PY
