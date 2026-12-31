@@ -18,7 +18,7 @@ if not test -f "$target/shell.qml"
     echo "Kyrina not installed at $target" >&2
     exit 1
 end
-set -l names Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml Studio.qml Backdrop.qml Bar.qml QuickSetup.qml GlassSettings.qml SessionSettings.qml wallpaper-watch.py kyrina-primary.fish kyrina-fastfetch.png
+set -l names Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml Studio.qml Backdrop.qml Bar.qml Glyph.qml QuickSetup.qml GlassSettings.qml SessionSettings.qml wallpaper-watch.py kyrina-primary.fish kyrina-fastfetch.png
 if test "$mode" = --check
     echo "Kyrina patch target: $target"
     printf "  %s\n" $names
