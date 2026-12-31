@@ -10,6 +10,7 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -78,12 +79,14 @@ def build_main(old, lua, fragment, launcher):
     if lua:
         managed = ("-- " + START + "\n"
                    + "require(" + json.dumps(fragment.stem) + ")\n"
-                   + "hl.exec_once(" + json.dumps("python3 " + str(launcher)) + ")\n"
+                   + "hl.on(\"hyprland.start\", function()\n"
+                   + "    hl.exec_cmd(" + json.dumps("python3 " + shlex.quote(str(launcher))) + ")\n"
+                   + "end)\n"
                    + "-- " + END + "\n")
     else:
         managed = ("# " + START + "\n"
                    + "source = " + str(fragment) + "\n"
-                   + "exec-once = python3 " + str(launcher) + "\n"
+                   + "exec-once = python3 " + shlex.quote(str(launcher)) + "\n"
                    + "# " + END + "\n")
     return old + "\n" + managed
 
