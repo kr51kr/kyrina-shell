@@ -66,4 +66,13 @@ for(const page of ["Studio.qml","QuickSetup.qml","GlassSettings.qml","SessionSet
 }
 assert.match(dock, /id:dockEntrance/);
 
+const glyph = read("Glyph.qml");
+assert.match(glyph, /property string glyph:"kyrina"/);
+assert.match(glyph, /Qt\.resolvedUrl\("kyrina-fastfetch\.png"\)/);
+assert.doesNotMatch(glyph, /property string glyph:"star"/);
+
+const logo = fs.readFileSync(path.join(root, "assets", "kyrina-logo.png"));
+assert.ok(logo.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));
+assert.ok(logo.length > 1000);
+
 console.log("QML regression contract checks passed (static only).");
