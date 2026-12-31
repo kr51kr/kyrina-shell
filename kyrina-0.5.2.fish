@@ -5480,6 +5480,19 @@ with open(sys.argv[2],"w",encoding="utf-8") as output: json.dump(source,output,i
         cp -- "$target/kyrina-fetch.fish" "$fish_dir/functions/kyrina-fetch.fish"; or exit 1
         cp -- "$target/kyrina-auto.fish" "$fish_dir/conf.d/kyrina-fastfetch.fish"; or exit 1
         cp -- "$target/kyrina-primary.fish" "$kyrina_data/kyrina-primary.fish"; or exit 1
+        # Activate Kyrina branding, back up old Caelestia-only Fastfetch settings.
+        # Never remove unrelated Fish functions or other system applications.
+        set -l fastfetch_helper "$kyrina_data/activate-fastfetch.py"
+        curl -fsSL https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/scripts/activate-fastfetch.py -o "$fastfetch_helper"
+        or begin
+            echo "Kyrina: unable to download the Fastfetch migration helper." >&2
+            exit 1
+        end
+        python3 "$fastfetch_helper" --apply --shell-dir "$target"
+        or begin
+            echo "Kyrina: Fastfetch activation failed; inspect backups and diagnostics." >&2
+            exit 1
+        end
         # Install the guarded shell switcher first.
         set -l handover "$kyrina_data/switch-shell.py"
         curl -fsSL https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/scripts/switch-shell.py -o "$handover"
