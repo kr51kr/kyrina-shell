@@ -73,8 +73,8 @@ def remove_managed(old, lua):
         # Earlier Kyrina previews inserted an unmarked Python startup entry.
         # Remove only that exact Kyrina helper; preserve unrelated exec commands.
         if ".local/share/kyrina/switch-shell.py" in line and (
-            ((not lua) and re.match(r"^\\s*exec-once\\s*=", line))
-            or (lua and re.match(r"^\\s*hl\\.(exec_once|exec_cmd)\\(", line))
+            ((not lua) and re.match(r"^\s*exec-once\s*=", line))
+            or (lua and re.match(r"^\s*hl\.(exec_once|exec_cmd)\(", line))
         ):
             continue
         lines.append(line)
