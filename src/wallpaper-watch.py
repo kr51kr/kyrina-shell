@@ -30,7 +30,7 @@ def run(args):
 def valid_image(value):
     if not value or value.strip().startswith(("color:", "0x", "#")):
         return None
-    candidate = Path(value.strip().strip("'\\"")).expanduser()
+    candidate = Path(value.strip().strip(chr(39) + chr(34))).expanduser()
     try:
         candidate = candidate.resolve(strict=True)
         if not candidate.is_file():
