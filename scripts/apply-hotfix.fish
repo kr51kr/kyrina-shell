@@ -18,7 +18,7 @@ if not test -f "$target/shell.qml"
     echo "Kyrina not installed at $target" >&2
     exit 1
 end
-set -l names Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml Studio.qml kyrina-primary.fish
+set -l names Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml Studio.qml Backdrop.qml Bar.qml QuickSetup.qml GlassSettings.qml SessionSettings.qml wallpaper-watch.py kyrina-primary.fish
 if test "$mode" = --check
     echo "Kyrina patch target: $target"
     printf "  %s\n" $names
@@ -45,7 +45,7 @@ for name in $names
         exit 1
     end
 end
-set -l support switch-shell.py configure-hyprland.py
+set -l support switch-shell.py configure-hyprland.py activate-fastfetch.py
 set -l supportUrl https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/scripts
 for name in $support
     curl -fsSL "$supportUrl/$name" -o "$stage/$name"
@@ -62,11 +62,13 @@ or begin
     exit 1
 end
 for name in $names
-    cp -p -- "$target/$name" "$backup/$name"
-    or begin
-        echo "Backup failed. No files replaced." >&2
-        rm -rf -- "$stage"
-        exit 1
+    if test -f "$target/$name"
+        cp -p -- "$target/$name" "$backup/$name"
+        or begin
+            echo "Backup failed. No files replaced." >&2
+            rm -rf -- "$stage"
+            exit 1
+        end
     end
 end
 set -l data "$HOME/.local/share/kyrina"
@@ -94,7 +96,11 @@ for name in $names
 end
 if test (count $applied) -ne (count $names)
     for name in $applied
-        cp -f -- "$backup/$name" "$target/$name"
+        if test -f "$backup/$name"
+            cp -f -- "$backup/$name" "$target/$name"
+        else
+            rm -f -- "$target/$name"
+        end
     end
     echo "Kyrina hotfix failed; original files restored from $backup." >&2
     rm -rf -- "$stage"
@@ -109,7 +115,11 @@ for name in $support kyrina-primary.fish
 end
 if test "$supportOk" != true
     for name in $names
-        cp -f -- "$backup/$name" "$target/$name"
+        if test -f "$backup/$name"
+            cp -f -- "$backup/$name" "$target/$name"
+        else
+            rm -f -- "$target/$name"
+        end
     end
     for name in $support kyrina-primary.fish
         if test -f "$backup/integration/$name"
@@ -123,6 +133,12 @@ if test "$supportOk" != true
     exit 1
 end
 rm -rf -- "$stage"
-echo "Kyrina QML and primary-shell integration hotfix installed. Backup: $backup"
-echo "Restart the Kyrina Quickshell process for changes to take effect."
-echo "To restore: cp -a $backup/. $target/"
+echo "Kyrina QML and support hotfix installed. Backup: $backup"
+echo "Migrating Fastfetch from Caelestia to Kyrina (separate backups are created)."
+python3 "$data/activate-fastfetch.py" --apply --shell-dir "$target"
+or begin
+    echo "Fastfetch activation failed; QML update is installed but review the error above." >&2
+    exit 1
+end
+echo "Restart Kyrina for QML changes. Original files are in: $backup"
+
