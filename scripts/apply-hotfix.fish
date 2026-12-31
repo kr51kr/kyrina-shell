@@ -18,7 +18,7 @@ if not test -f "$target/shell.qml"
     echo "Kyrina not installed at $target" >&2
     exit 1
 end
-set -l names Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml
+set -l names Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml kyrina-primary.fish
 if test "$mode" = --check
     echo "Kyrina patch target: $target"
     printf "  %s\n" $names
@@ -45,6 +45,16 @@ for name in $names
         exit 1
     end
 end
+set -l support switch-shell.py configure-hyprland.py
+set -l supportUrl https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/scripts
+for name in $support
+    curl -fsSL "$supportUrl/$name" -o "$stage/$name"
+    or begin
+        echo "Integration download failed: $name. Nothing changed." >&2
+        rm -rf -- "$stage"
+        exit 1
+    end
+end
 set -l backup "$target/.kyrina-patch-backup-"(date +%Y%m%d-%H%M%S)
 mkdir -p -- "$backup"
 or begin
@@ -57,6 +67,13 @@ for name in $names
         echo "Backup failed. No files replaced." >&2
         rm -rf -- "$stage"
         exit 1
+    end
+end
+set -l data "$HOME/.local/share/kyrina"
+mkdir -p -- "$data" "$backup/integration"; or exit 1
+for name in $support kyrina-primary.fish
+    if test -f "$data/$name"
+        cp -p -- "$data/$name" "$backup/integration/$name"; or exit 1
     end
 end
 set -l applied
@@ -83,7 +100,29 @@ if test (count $applied) -ne (count $names)
     rm -rf -- "$stage"
     exit 1
 end
+set -l supportOk true
+for name in $support kyrina-primary.fish
+    if not cp -f -- "$stage/$name" "$data/$name"
+        set supportOk false
+        break
+    end
+end
+if test "$supportOk" != true
+    for name in $names
+        cp -f -- "$backup/$name" "$target/$name"
+    end
+    for name in $support kyrina-primary.fish
+        if test -f "$backup/integration/$name"
+            cp -f -- "$backup/integration/$name" "$data/$name"
+        else
+            rm -f -- "$data/$name"
+        end
+    end
+    rm -rf -- "$stage"
+    echo "Integration failed. All backed-up files restored." >&2
+    exit 1
+end
 rm -rf -- "$stage"
-echo "Kyrina QML hotfix installed. Backup: $backup"
+echo "Kyrina QML and primary-shell integration hotfix installed. Backup: $backup"
 echo "Restart the Kyrina Quickshell process for changes to take effect."
 echo "To restore: cp -a $backup/. $target/"
