@@ -728,28 +728,60 @@ Singleton {
     function reset(){record(Logic.defaults(index),"")}
     readonly property var inks:["#bca8ff","#ffb497","#76e0d1","#9fc8ff","#ef98c8","#d7e286","#e6e5ed"]
     readonly property var lightInks:["#6445ab","#a74425","#006c61","#275a9d","#9c3769","#526409","#353248"]
+    // External wallpaper adapters report the actual image displayed by the compositor.
+    // Sources: swww, hyprpaper, swaybg and Waypaper. No image-processing packages.
+    property var externalWallpapers: ({})
+    readonly property var externalWallpaperData:
+        externalWallpapers[Wm.output] || externalWallpapers.default ||
+        Object.values(externalWallpapers)[0] || null
+    readonly property string externalWallpaper: externalWallpaperData?.url || ""
+    readonly property string paletteImage: p.wallpaper===3 ? p.photo :
+        p.wallpaper===4 ? externalWallpaper : ""
+    readonly property bool useWallpaperPalette: (p.wallpaper===4 || p.autoTint) &&
+        (p.wallpaper===3 || p.wallpaper===4) && paletteImage.length>0
+    Process {
+        id: wallpaperWatcher
+        command:["python3","-u",Quickshell.shellPath("wallpaper-watch.py")]
+        running:root.p.wallpaper===4
+        stdout:SplitParser {
+            onRead:line=>{
+                try {
+                    const payload=JSON.parse(line)
+                    if(payload.wallpapers && typeof payload.wallpapers==="object")
+                        root.externalWallpapers=payload.wallpapers
+                }catch(error){console.warn("Kyrina wallpaper watcher:",error)}
+            }
+        }
+    }
     ColorQuantizer {
         id: quant
-        source: root.p.autoTint && root.p.wallpaper===3 ? root.p.photo : ""
-        depth: 3
+        source: root.useWallpaperPalette ? root.paletteImage : ""
+        depth: 4
         rescaleSize: 64
     }
     function autoColor() {
-        const c=quant.colors
-        let candidate=null, best=-1
-        for(let i=0;i<c.length;i++) {
-            const a=c[i]
-            const score=a.hslSaturation-Math.abs(a.hslLightness-0.55)*0.4
-            if(score>best && a.hslHue>=0){best=score;candidate=a}
+        const colors=quant.colors || []
+        let chosen=null
+        let best=-100
+        for(let i=0;i<colors.length;i++){
+            const c=colors[i]
+            if(!c || c.hslHue<0 || c.hslSaturation<0.14)continue
+            const light=c.hslLightness
+            const score=c.hslSaturation*1.25-Math.abs(light-0.52)*0.42
+            if(score>best){best=score;chosen=c}
         }
-        return candidate ? Qt.hsla(candidate.hslHue,0.62,p.light?0.33:0.76,1) : baseAccent
+        return chosen ? Qt.hsla(chosen.hslHue,Math.max(0.58,Math.min(0.88,chosen.hslSaturation)),
+            p.light?0.36:0.69,1) : baseAccent
     }
     readonly property color baseAccent: (p.light?lightInks:inks)[p.autoTint ? ([0,1,2,p.tint,p.tint,3,1][p.wallpaper]??p.tint) : p.tint]
-    readonly property color accent: p.autoTint && p.wallpaper===3 && p.photo ? autoColor() :
+    readonly property color accent: useWallpaperPalette ? autoColor() :
         !p.autoTint && /^#[0-9a-fA-F]{6}$/.test(p.customAccent) ? p.customAccent : baseAccent
     readonly property color fg: p.light ? "#201d2e" : "#f6f4ff"
-    readonly property color mute: p.light ? "#5e5a70" : "#c1bed1"
-    readonly property color bg: Qt.tint(p.light?"#fbfafc":"#100f18",alphaColor(accent,p.panelTint/100))
+    readonly property color mute: useWallpaperPalette ? Qt.tint(p.light?"#5e5a70":"#c9c1d2",alphaColor(accent,0.18)) :
+        (p.light ? "#5e5a70" : "#c1bed1")
+    readonly property color bg: useWallpaperPalette ?
+        Qt.tint(p.light?"#faf9fa":"#101014",alphaColor(accent,p.light?0.14:0.22)) :
+        Qt.tint(p.light?"#fbfafc":"#100f18",alphaColor(accent,p.panelTint/100))
     readonly property color ink: accent.r*0.299+accent.g*0.587+accent.b*0.114 < 0.56 ? "#ffffff" : "#181526"
     readonly property color card: alphaColor(fg,p.cardFill/100)
     readonly property color subtle: alphaColor(accent,0.15)
@@ -1489,7 +1521,8 @@ Item {
     }
     Image {
         anchors.fill:parent
-        source:wall.variant===3?wall.file:""
+        source:wall.variant===3?wall.file:
+            (wall.variant===4 && wall.small ? Desk.externalWallpaper : "")
         fillMode:[Image.PreserveAspectCrop,Image.PreserveAspectFit,Image.Stretch][Desk.p.photoFill]
         asynchronous:true
         sourceSize.width:Math.max(1,Math.round(width*1.25))
@@ -1632,9 +1665,16 @@ PanelWindow {
     implicitHeight:unit
     exclusiveZone:unit+Math.round(gap*.6)
     function panel(page){Desk.show(page,screen)}
+    Component.onCompleted:barEntrance.start()
+    ParallelAnimation {
+        id:barEntrance
+        NumberAnimation {targets:[rail,head,tail];property:"opacity";from:0;to:1;
+            duration:Math.max(160,Desk.p.motion);easing.type:Easing.OutCubic}
+    }
     component Strip:Grid {
-        columns:bar.vertical?1:0
-        rows:bar.vertical?0:1
+        // Only constrain the fixed axis; zeros forced a 0-cell grid at startup.
+        columns:bar.vertical?1:-1
+        rows:bar.vertical?-1:1
         flow:bar.vertical?Grid.TopToBottom:Grid.LeftToRight
         verticalItemAlignment:Grid.AlignVCenter
         horizontalItemAlignment:Grid.AlignHCenter
@@ -1850,6 +1890,14 @@ PanelWindow {
     property bool magnifyActive:false
     readonly property real magnifyRadius:Math.max(sz+gap, (sz+gap)*2.35)
     onIconsChanged:{hoverIndex=-1;hoverCoordinate=-10000;magnifyActive=false}
+    Component.onCompleted:dockEntrance.start()
+    ParallelAnimation {
+        id:dockEntrance
+        NumberAnimation {target:body;property:"opacity";from:0;to:1;
+            duration:Math.max(160,Desk.p.motion);easing.type:Easing.OutCubic}
+        NumberAnimation {target:body;property:"scale";from:0.94;to:1;
+            duration:Math.max(160,Desk.p.motion);easing.type:Easing.OutCubic}
+    }
     property bool revealed:false
     readonly property bool raised:!Desk.p.autoHide || revealed
     color:"transparent"
@@ -1952,7 +2000,7 @@ PanelWindow {
                         color:icon.index===0?Desk.accent:icon.index===1?"#211e33":Desk.subtle
                         radius:width*Desk.p.dockRound/100
                         Glyph {
-                            anchors.centerIn:parent;glyph:icon.modelData.icon||"star";px:Math.round(parent.width*.56)
+                            anchors.centerIn:parent;glyph:icon.modelData.icon||"apps";px:Math.round(parent.width*.56)
                             ink:icon.index===0?Desk.ink:icon.index===1?"#d9ceff":Desk.accent
                         }
                     }
@@ -2287,7 +2335,7 @@ Column {
         Desk.tr("Оформление","Appearance"),Desk.tr("Панель","Panel"),Desk.tr("Док","Dock"),
         Desk.tr("Обои","Wallpaper"),Desk.tr("Виджеты","Widgets"),Desk.tr("Терминал","Terminal"),
         "Liquid Glass",Desk.tr("Сеанс","Session"),Desk.tr("Быстро","Quick setup"),Desk.tr("Все параметры","All settings"),"Fish",Desk.tr("Установка","Software")]
-    readonly property var glyphs:["tune","panel","dock","wallpaper","grid","terminal","drop","bell","star","search","fish","package"]
+    readonly property var glyphs:["tune","panel","dock","wallpaper","grid","terminal","drop","bell","grid","search","fish","package"]
     readonly property var blocks:({clock:Desk.tr("Время","Time"),song:Desk.tr("Плеер","Player"),status:Desk.tr("Звук","Sound"),battery:Desk.tr("Батарея","Battery"),tray:Desk.tr("Трей","Tray")})
     readonly property var labels: ["Iris", "Ember", "Lagoon", "Sky", "Peony", "Lime", "Silver"]
     function findSetting(){Desk.catalog(-1,false);Qt.callLater(advanced.startSearch)}
@@ -2298,7 +2346,8 @@ Column {
     Row {
         id:top
         width:parent.width;spacing:6
-        Glyph {glyph:"star";px:22;ink:Desk.accent;anchors.verticalCenter:parent.verticalCenter}
+        Image {width:24;height:24;fillMode:Image.PreserveAspectFit;
+            source:Qt.resolvedUrl("kyrina-fastfetch.png");anchors.verticalCenter:parent.verticalCenter}
         Txt {
             text:"Kyrina    /    "+Desk.names[Desk.index]+"    ·    "+Wm.name
             width:Math.max(0,parent.width-247)
@@ -2528,11 +2577,17 @@ Column {
                                 required property int index
                                 required property string modelData
                                 text:modelData;active:index===Desk.p.wallpaper;soft:!active
-                                onClicked:Desk.set("wallpaper",index)
+                                onClicked:if(index===4)Desk.apply({wallpaper:index,autoTint:true});else Desk.set("wallpaper",index)
                             }
                         }
                     }
                     Range {visible:Desk.p.wallpaper!==4;field:"shade";label:Desk.tr("Затемнение","Dimming");hi:75}
+                    Hint {
+                        visible:Desk.p.wallpaper===4
+                        text:Desk.externalWallpaper ?
+                            Desk.tr("Акцент панели и дока автоматически берётся из внешних обоев.","Panel and dock colors automatically follow your external wallpaper.") :
+                            Desk.tr("Путь к внешним обоям пока не найден. Поддерживаются swww, hyprpaper, swaybg и Waypaper.","Wallpaper path not detected yet. Supported: swww, hyprpaper, swaybg and Waypaper.")
+                    }
                     Hint {
                         text:Desk.p.wallpaper===4?
                             Desk.tr("Режим для внешнего менеджера обоев. Если виджеты перекрыты, отключите их или используйте встроенный фон.","External wallpaper managers can cover desktop widgets."):
@@ -2676,7 +2731,15 @@ import Quickshell
 import Quickshell.Wayland
 PanelWindow {
     id:popupRoot
-    readonly property bool activeHere:Desk.owner===screen && Desk.page!==""
+    // Imperative visibility breaks the loop between PanelWindow.screen and visible.
+    property bool activeHere:false
+    function syncVisibility(){
+        const belongs=Boolean(Desk.owner && popupRoot.screen &&
+            Desk.owner.name===popupRoot.screen.name && Desk.page!=="")
+        if(activeHere!==belongs)activeHere=belongs
+    }
+    Component.onCompleted:Qt.callLater(syncVisibility)
+    onScreenChanged:Qt.callLater(syncVisibility)
     readonly property bool options:Desk.page==="settings"
     readonly property real zoom:Desk.p.uiScale/100
     readonly property bool apps:Desk.page==="apps"
@@ -2704,7 +2767,13 @@ PanelWindow {
     onVisibleChanged:if(visible)Qt.callLater(refresh)
     Connections {
         target:Desk
-        function onPageChanged(){if(popupRoot.activeHere)Qt.callLater(popupRoot.refresh)}
+        function onPageChanged(){
+            Qt.callLater(function(){
+                popupRoot.syncVisibility()
+                if(popupRoot.activeHere)popupRoot.refresh()
+            })
+        }
+        function onOwnerChanged(){Qt.callLater(popupRoot.syncVisibility)}
     }
     ParallelAnimation {
         id:pop
@@ -3397,7 +3466,11 @@ Column {
             crop:Qt.vector4d(x/parent.width,y/parent.height,width/parent.width,height/parent.height)
             Row {
                 anchors.centerIn:parent;spacing:15
-                Btn {glyph:"star";active:true;width:44;height:44;onClicked:Desk.set("liquid",!Desk.p.liquid)}
+                Btn {
+                    glyph:"";active:true;width:44;height:44
+                    Image {anchors.centerIn:parent;width:27;height:27;fillMode:Image.PreserveAspectFit;source:Qt.resolvedUrl("kyrina-fastfetch.png")}
+                    onClicked:Desk.set("liquid",!Desk.p.liquid)
+                }
                 Txt {text:Desk.hhmm;height:44;font.pixelSize:26;font.weight:Font.DemiBold}
                 Glyph {glyph:"drop";px:25;ink:Desk.accent;anchors.verticalCenter:parent.verticalCenter}
             }
@@ -3511,7 +3584,9 @@ Column {
     Section {text:Desk.tr("Основная оболочка","Primary shell")}
     Hint {text:Desk.tr("Сделать Kyrina панелью по умолчанию при входе в Hyprland или Niri. Настройки других панелей не удаляются. Перед изменением создаётся резервная копия.","Make Kyrina the default panel at compositor login. Existing panel entries are preserved, and a backup is created.")}
     Btn {
-        glyph:"star";soft:true
+        glyph:"";soft:true
+        Image {anchors.left:parent.left;anchors.leftMargin:8;anchors.verticalCenter:parent.verticalCenter;
+            width:18;height:18;fillMode:Image.PreserveAspectFit;source:Qt.resolvedUrl("kyrina-fastfetch.png")}
         text:Desk.tr("Сделать Kyrina основной","Make Kyrina primary")
         onClicked:Quickshell.execDetached(["kitty","fish",Quickshell.env("HOME")+"/.local/share/kyrina/kyrina-primary.fish"])
     }
@@ -3805,7 +3880,7 @@ Column {
             width:Desk.p.position===1?parent.width-24:Math.min(28,Desk.p.size*.4)
             height:Desk.p.position===1?Math.min(26,Desk.p.size*.42):parent.height-22
             x:Desk.p.position===2?parent.width-width-12:12;y:10
-            Glyph {anchors.centerIn:parent;glyph:"star";px:14;ink:Desk.accent}
+            Image {anchors.centerIn:parent;width:18;height:18;fillMode:Image.PreserveAspectFit;source:Qt.resolvedUrl("kyrina-fastfetch.png")}
         }
         Column {
             anchors.centerIn:parent;spacing:3
