@@ -38,7 +38,7 @@ def fish_without_competing_greetings(text, *, config_file=False):
             result.append(line)
             continue
         caelestia_fetch = "caelestia" in low and any(
-            item in low for item in ("fastfetch", "fetch", "greeting", "logo", "source ")
+            item in low for item in ("fastfetch", "fetch", "greeting", "logo")
         )
         plain_fetch = config_file and bool(re.match(
             r"^(?:command\s+)?fastfetch(?:\s|$)", value
@@ -174,6 +174,7 @@ def main():
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     backup = backup_root / ("fastfetch-" + stamp)
     # Make the backup complete before touching any existing file.
+    applied = []
     try:
         for path, _ in operations:
             if path.exists():
@@ -187,8 +188,19 @@ def main():
                 path.unlink(missing_ok=True)
             else:
                 replace_atomic(path, content)
+            applied.append(path)
     except (OSError, RuntimeError) as error:
         print("Kyrina Fastfetch failed: " + str(error), file=sys.stderr)
+        for path in reversed(applied):
+            original = backup / backup_path(path, home, root)
+            try:
+                if original.is_file():
+                    replace_atomic(path, original.read_bytes())
+                    os.chmod(path, original.stat().st_mode & 0o777)
+                else:
+                    path.unlink(missing_ok=True)
+            except OSError as restore_error:
+                print("Restore error: " + str(restore_error), file=sys.stderr)
         print("Saved originals are in " + str(backup), file=sys.stderr)
         return 1
     print("Kyrina Fastfetch activated. Backup: " + str(backup))
