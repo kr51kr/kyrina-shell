@@ -3,7 +3,15 @@ import Quickshell
 import Quickshell.Wayland
 PanelWindow {
     id:popupRoot
-    readonly property bool activeHere:Desk.owner===screen && Desk.page!==""
+    // Imperative visibility breaks the loop between PanelWindow.screen and visible.
+    property bool activeHere:false
+    function syncVisibility(){
+        const belongs=Boolean(Desk.owner && popupRoot.screen &&
+            Desk.owner.name===popupRoot.screen.name && Desk.page!=="")
+        if(activeHere!==belongs)activeHere=belongs
+    }
+    Component.onCompleted:Qt.callLater(syncVisibility)
+    onScreenChanged:Qt.callLater(syncVisibility)
     readonly property bool options:Desk.page==="settings"
     readonly property real zoom:Desk.p.uiScale/100
     readonly property bool apps:Desk.page==="apps"
@@ -31,7 +39,13 @@ PanelWindow {
     onVisibleChanged:if(visible)Qt.callLater(refresh)
     Connections {
         target:Desk
-        function onPageChanged(){if(popupRoot.activeHere)Qt.callLater(popupRoot.refresh)}
+        function onPageChanged(){
+            Qt.callLater(function(){
+                popupRoot.syncVisibility()
+                if(popupRoot.activeHere)popupRoot.refresh()
+            })
+        }
+        function onOwnerChanged(){Qt.callLater(popupRoot.syncVisibility)}
     }
     ParallelAnimation {
         id:pop
