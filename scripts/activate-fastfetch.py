@@ -109,7 +109,7 @@ def get_operations(home, root, shell):
             if is_caelestia_hook or is_old_greeting:
                 files[path] = None
             elif "caelestia" in low and any(x in low for x in ("fastfetch", "fetch", "logo")):
-                cleaned = fish_without_competing_greetings(content).encode("utf-8")
+                cleaned = fish_without_competing_greetings(content, config_file=True).encode("utf-8")
                 if cleaned != raw:
                     files[path] = cleaned
 
