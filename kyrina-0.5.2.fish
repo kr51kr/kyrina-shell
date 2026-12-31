@@ -798,8 +798,17 @@ Singleton {
         else if(list.length<8)list.push(entry.id)
         set("pins",list)
     }
-    function runApp(entry) {
+    function runApp(entry, forceNew) {
         if(!entry)return
+        if(!forceNew){
+            const ids=[entry.id,entry.startupWmClass].map(v=>Wm.group(v)).filter(v=>!!v)
+            const matches=Wm.windows.filter(win=>ids.includes(Wm.group(win.app)))
+            if(matches.length){
+                dismiss()
+                Wm.cycle(matches)
+                return
+            }
+        }
         dismiss()
         if(entry.runInTerminal && entry.command.length)Quickshell.execDetached(Logic.kitty(p,accent.toString(),Array.from(entry.command)))
         else entry.execute()
@@ -1108,9 +1117,23 @@ AbstractButton {
     focusPolicy:Qt.StrongFocus
     opacity:enabled?1:0.43
     Accessible.name:tip||text||glyph
-    ToolTip.visible:hovered && !!tip
-    ToolTip.text:tip
-    ToolTip.delay:Desk.p.tipDelay
+    ToolTip {
+        id:hint
+        visible:button.hovered && button.tip.length>0
+        delay:Math.max(0,Desk.p.tipDelay)
+        width:Math.ceil(hintText.implicitWidth)+24
+        height:Math.ceil(hintText.implicitHeight)+16
+        x:Desk.p.position===2?-width-10:button.width+10
+        y:Desk.p.position===1?button.height+10:(button.height-height)/2
+        contentItem:Text {
+            id:hintText
+            text:button.tip
+            wrapMode:Text.NoWrap
+            color:Desk.fg
+            font.pixelSize:12
+        }
+        background:Rectangle {radius:9;color:Desk.card;border.color:Desk.line}
+    }
     scale:down?0.95:1
     Behavior on scale { NumberAnimation { duration:Desk.p.motion/2 } }
     background:Rectangle {
@@ -1895,8 +1918,21 @@ PanelWindow {
                 x:dock.side?11:17+index*(width+dock.gap)
                 y:dock.side?17+index*(height+dock.gap):11
                 z:hover.hovered?3:1
-                ToolTip.visible:false
-                // Draw a fixed-width, single-line tooltip in a later overlay layer.
+                ToolTip {
+                    id:dockTip
+                    visible:hover.hovered && Desk.p.names
+                    delay:Math.max(0,Desk.p.tipDelay)
+                    x:(icon.width-width)/2
+                    y:dock.side?(icon.height-height)/2:-height-12
+                    width:Math.max(96,tooltipLabel.implicitWidth+24)
+                    contentItem:Text {
+                        id:tooltipLabel
+                        text:icon.modelData.title+(icon.modelData.windows?.length?"  ·  "+icon.modelData.windows.length:"")
+                        wrapMode:Text.NoWrap
+                        color:Desk.fg;font.pixelSize:12
+                    }
+                    background:Rectangle {radius:9;color:Desk.card;border.color:Desk.line}
+                }
                 Item {
                     width:parent.width;height:width
                     scale:1+icon.proximity*Desk.p.zoom/100
@@ -1951,7 +1987,7 @@ PanelWindow {
                         }
                         if(mouse.button===Qt.MiddleButton){
                             if(icon.index===1)Desk.terminal()
-                            else if(icon.modelData.app)Desk.runApp(icon.modelData.app)
+                            else if(icon.modelData.app)Desk.runApp(icon.modelData.app,true)
                             return
                         }
                         if(icon.modelData.windows?.length)Wm.cycle(icon.modelData.windows)
@@ -2656,9 +2692,11 @@ PanelWindow {
     color:"transparent"
     function refresh(){
         if(!activeHere)return
+        pop.stop()
         sheet.opacity=0
         sheet.scale=.965
-        pop.restart()
+        sheetSlide.y=-46
+        pop.start()
         if(apps)finder.reset()
         else if(Desk.page==="windows")atlas.reset()
         else focusRoot.forceActiveFocus()
@@ -2672,6 +2710,7 @@ PanelWindow {
         id:pop
         NumberAnimation {target:sheet;property:"scale";to:1;duration:Desk.p.motion;easing.type:Easing.OutCubic}
         NumberAnimation {target:sheet;property:"opacity";to:1;duration:Desk.p.motion*.8}
+        NumberAnimation {target:sheetSlide;property:"y";to:0;duration:Math.max(1,Desk.p.motion);easing.type:Easing.OutCubic}
     }
     FocusScope {
         id:focusRoot
@@ -2683,6 +2722,7 @@ PanelWindow {
         }
         Surface {
             id:sheet
+            transform:Translate {id:sheetSlide;y:0}
         optical:true
         readonly property real sw:Math.max(1,popupRoot.screen?.width||1920)
         readonly property real sh:Math.max(1,popupRoot.screen?.height||1080)
