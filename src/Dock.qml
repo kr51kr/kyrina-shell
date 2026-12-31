@@ -46,6 +46,14 @@ PanelWindow {
     property bool magnifyActive:false
     readonly property real magnifyRadius:Math.max(sz+gap, (sz+gap)*2.35)
     onIconsChanged:{hoverIndex=-1;hoverCoordinate=-10000;magnifyActive=false}
+    Component.onCompleted:dockEntrance.start()
+    ParallelAnimation {
+        id:dockEntrance
+        NumberAnimation {target:body;property:"opacity";from:0;to:1;
+            duration:Math.max(160,Desk.p.motion);easing.type:Easing.OutCubic}
+        NumberAnimation {target:body;property:"scale";from:0.94;to:1;
+            duration:Math.max(160,Desk.p.motion);easing.type:Easing.OutCubic}
+    }
     property bool revealed:false
     readonly property bool raised:!Desk.p.autoHide || revealed
     color:"transparent"
@@ -148,7 +156,7 @@ PanelWindow {
                         color:icon.index===0?Desk.accent:icon.index===1?"#211e33":Desk.subtle
                         radius:width*Desk.p.dockRound/100
                         Glyph {
-                            anchors.centerIn:parent;glyph:icon.modelData.icon||"star";px:Math.round(parent.width*.56)
+                            anchors.centerIn:parent;glyph:icon.modelData.icon||"apps";px:Math.round(parent.width*.56)
                             ink:icon.index===0?Desk.ink:icon.index===1?"#d9ceff":Desk.accent
                         }
                     }
