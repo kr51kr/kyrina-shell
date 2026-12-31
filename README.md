@@ -1,6 +1,8 @@
 <div align="center">
 
-# ✦ KYRINA SHELL
+<img src="assets/kyrina-logo.png" alt="Kyrina Shell — orbital K logo" width="96" height="96" />
+
+# KYRINA SHELL
 
 ### Make your desktop feel like yours.
 
