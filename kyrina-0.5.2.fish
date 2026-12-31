@@ -5406,31 +5406,38 @@ with open(sys.argv[2],"w",encoding="utf-8") as output: json.dump(source,output,i
         cp -- "$target/kyrina-fetch.fish" "$fish_dir/functions/kyrina-fetch.fish"; or exit 1
         cp -- "$target/kyrina-auto.fish" "$fish_dir/conf.d/kyrina-fastfetch.fish"; or exit 1
         cp -- "$target/kyrina-primary.fish" "$kyrina_data/kyrina-primary.fish"; or exit 1
-        # Install handover helper before changing autostart.
+        # Install the guarded shell switcher first.
         set -l handover "$kyrina_data/switch-shell.py"
         curl -fsSL https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/scripts/switch-shell.py -o "$handover"
         or begin
-            echo "Kyrina: cannot download panel handover; leaving autostart unchanged." >&2
+            echo "Kyrina: startup helper unavailable; preserving existing autostart." >&2
             set handover ""
         end
-        if test -n "$handover"
-            set -l autostart_file ""
-            set -l autostart_line ""
-            if set -q HYPRLAND_INSTANCE_SIGNATURE
-                set autostart_file "$kyrina_config/hypr/hyprland.conf"
-                set autostart_line "exec-once = python3 $handover"
-            else if set -q NIRI_SOCKET
-                set autostart_file "$kyrina_config/niri/config.kdl"
-                set autostart_line "spawn-at-startup \"python3\" \"$handover\""
+        # Hyprland >=0.55 uses hyprland.lua, older systems use hyprland.conf.
+        # The helper handles both and generates backed-up slide-top animation rules.
+        if set -q HYPRLAND_INSTANCE_SIGNATURE
+            set -l hypr_helper "$kyrina_data/configure-hyprland.py"
+            curl -fsSL https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/scripts/configure-hyprland.py -o "$hypr_helper"
+            or begin
+                echo "Kyrina: unable to download Hyprland integration; existing config preserved." >&2
+                set hypr_helper ""
             end
-            if test -f "$autostart_file"
-                echo "Kyrina can start automatically and gracefully stop recognized panels (Waybar, Eww, AGS, known Quickshell configs)."
-                read -l -P "Enable Kyrina as primary panel at login? [y/N] " yn < /dev/tty
+            if test -n "$handover"; and test -n "$hypr_helper"
+                read -l -P "Enable Kyrina autostart and slide-top Hyprland animations? [y/N] " yn < /dev/tty
                 if contains -- "$yn" y Y yes YES
-                    if not grep -Fq "$handover" "$autostart_file"
-                        cp -p "$autostart_file" "$autostart_file.kyrina-backup-"(date +%Y%m%d%H%M%S); or exit 1
-                        printf '\n# Kyrina primary shell\n%s\n' "$autostart_line" >> "$autostart_file"
-                        echo "Kyrina primary autostart configured."
+                    python3 "$hypr_helper" --apply
+                    or echo "Kyrina: Hyprland integration failed; inspect the printed error." >&2
+                end
+            end
+        else if set -q NIRI_SOCKET
+            set -l niri "$kyrina_config/niri/config.kdl"
+            if test -n "$handover"; and test -f "$niri"
+                read -l -P "Enable Kyrina autostart in Niri? [y/N] " yn < /dev/tty
+                if contains -- "$yn" y Y yes YES
+                    set -l runline "spawn-at-startup \"python3\" \"$handover\""
+                    if not grep -Fq "$handover" "$niri"
+                        cp -p "$niri" "$niri.kyrina-backup-"(date +%Y%m%d%H%M%S); or exit 1
+                        printf '\n// Kyrina primary shell\n%s\n' "$runline" >> "$niri"
                     end
                 end
             end
