@@ -92,7 +92,7 @@ if test -z "$kyrina_stage"; or not test -d "$kyrina_stage"
 end
 function __kyrina_clean --on-event fish_exit
     if set -q kyrina_stage; and test -n "$kyrina_stage"; and test -d "$kyrina_stage"; and not test -L "$kyrina_stage"
-        for item in Logic.js Icons.js Desk.qml system.py Txt.qml Glyph.qml Surface.qml Btn.qml Range.qml Choose.qml Flip.qml Section.qml Hint.qml Scene.js Backdrop.qml Player.qml Metrics.qml Desktop.qml Bar.qml Dock.qml Launcher.qml CalendarBox.qml Dashboard.qml Studio.qml TerminalPreview.qml Overlay.qml shell.qml README.md LICENSE Niri.js Wm.qml HyprBridge.qml Atlas.qml lens.frag Build.js GlassSettings.qml Inbox.qml Toast.qml SessionSettings.qml tests.cjs FishSetup.qml TuningControl.qml AllSettings.qml QuickSetup.qml Packages.js inventory.py Software.qml bake.fish check.fish lens.frag.qsb kyrina-logo.ansi kyrina-glass.jsonc kyrina-ascii.jsonc kyrina-fetch.fish kyrina-auto.fish kyrina-fastfetch.png
+        for item in Logic.js Icons.js Desk.qml system.py Txt.qml Glyph.qml Surface.qml Btn.qml Range.qml Choose.qml Flip.qml Section.qml Hint.qml Scene.js Backdrop.qml Player.qml Metrics.qml Desktop.qml Bar.qml Dock.qml Launcher.qml CalendarBox.qml Dashboard.qml Studio.qml TerminalPreview.qml Overlay.qml shell.qml README.md LICENSE Niri.js Wm.qml HyprBridge.qml Atlas.qml lens.frag Build.js GlassSettings.qml Inbox.qml Toast.qml SessionSettings.qml tests.cjs FishSetup.qml TuningControl.qml AllSettings.qml QuickSetup.qml Packages.js inventory.py Software.qml bake.fish check.fish lens.frag.qsb kyrina-logo.ansi kyrina-glass.jsonc kyrina-ascii.jsonc kyrina-fetch.fish kyrina-auto.fish kyrina-primary.fish kyrina-fastfetch.png
             rm -f -- "$kyrina_stage/$item"
         end
         rmdir -- "$kyrina_stage" 2>/dev/null
@@ -3419,6 +3419,13 @@ Column {
         Btn {soft:true;glyph:"window";text:Desk.tr("Управление окнами","Manage windows");onClicked:Desk.show("windows",Desk.owner)}
         Btn {visible:Wm.niri;soft:true;glyph:"grid";text:Desk.tr("Обзор Niri","Niri overview");onClicked:{Desk.dismiss();Wm.perform("overview")}}
     }
+    Section {text:Desk.tr("Основная оболочка","Primary shell")}
+    Hint {text:Desk.tr("Сделать Kyrina панелью по умолчанию при входе в Hyprland или Niri. Настройки других панелей не удаляются. Перед изменением создаётся резервная копия.","Make Kyrina the default panel at compositor login. Existing panel entries are preserved, and a backup is created.")}
+    Btn {
+        glyph:"star";soft:true
+        text:Desk.tr("Сделать Kyrina основной","Make Kyrina primary")
+        onClicked:Quickshell.execDetached(["kitty","fish",Quickshell.env("HOME")+"/.local/share/kyrina/kyrina-primary.fish"])
+    }
     Section {text:Desk.tr("Уведомления","Notifications")}
     Flip {field:"osd";text:Desk.tr("Индикаторы звука и яркости","Volume and brightness indicators")}
     Hint {text:Desk.tr("Включайте приём, если не используете Mako, Dunst или другой сервис уведомлений. До 40 сообщений хранятся в памяти сеанса.","Enable if you do not use Mako, Dunst or another notification daemon. Up to 40 messages stay in session memory.")}
@@ -4292,6 +4299,50 @@ printf '%s' 'function kyrina-fetch --description "Kyrina branded Fastfetch"
     end
 end
 ' > "$kyrina_stage/kyrina-fetch.fish"; or exit 1
+printf '%s' '#!/usr/bin/env fish
+# Kyrina primary shell activation; never changes the users login shell.
+set -l config "$HOME/.config"
+if set -q XDG_CONFIG_HOME; and test -n "$XDG_CONFIG_HOME"
+    set config "$XDG_CONFIG_HOME"
+end
+set -l file ""
+set -l entry ""
+if set -q HYPRLAND_INSTANCE_SIGNATURE
+    set file "$config/hypr/hyprland.conf"
+    set entry "exec-once = qs -c kyrina-052"
+else if set -q NIRI_SOCKET
+    set file "$config/niri/config.kdl"
+    set entry spawn-at-startup "qs" "-c" "kyrina-052"
+else
+    echo "Open this tool inside Hyprland or Niri."
+    exit 1
+end
+if not test -f "$file"
+    echo "Compositor config not found: $file"
+    exit 1
+end
+echo "Kyrina will start automatically in future compositor sessions."
+echo "Other panels may still be started by your existing config."
+echo "Review these entries manually before disabling any existing shell."
+grep -nE exec-once|spawn-at-startup|waybar|quickshell|eww|ags "$file"
+read -l -P "Enable Kyrina as the default panel at login? [y/N] " answer
+if not contains -- "$answer" y Y yes YES
+    exit 0
+end
+if grep -Fq "$entry" "$file"
+    echo "Kyrina autostart is already configured."
+else
+    set -l backup "$file.kyrina-backup-"(date +%Y%m%d%H%M%S)
+    cp -p -- "$file" "$backup"; or exit 1
+    if set -q HYPRLAND_INSTANCE_SIGNATURE
+        printf \n# Kyrina Shell autostart\n%s\n "$entry" >> "$file"
+    else
+        printf \n// Kyrina Shell autostart\n%s\n "$entry" >> "$file"
+    end
+    echo "Backup: $backup"
+end
+echo "Configured. Restart the compositor session later to test autostart."
+' > "$kyrina_stage/kyrina-primary.fish"; or exit 1
 printf '%s' '# Kyrina Fastfetch auto greeting. Disable with: set -Ux KYRINA_NO_FASTFETCH 1
 # Does not modify config.fish or an existing fish_greeting function.
 if status is-interactive; and type -q fastfetch; and not set -q KYRINA_NO_FASTFETCH
@@ -5265,6 +5316,7 @@ with open(sys.argv[2],"w",encoding="utf-8") as output: json.dump(source,output,i
         end
         cp -- "$target/kyrina-fetch.fish" "$fish_dir/functions/kyrina-fetch.fish"; or exit 1
         cp -- "$target/kyrina-auto.fish" "$fish_dir/conf.d/kyrina-fastfetch.fish"; or exit 1
+        cp -- "$target/kyrina-primary.fish" "$kyrina_data/kyrina-primary.fish"; or exit 1
         # Autostart: write a standalone config fragment and include it when possible.
         # No edits to unrelated autostart commands or existing shells.
         set -l autostart_file ""
