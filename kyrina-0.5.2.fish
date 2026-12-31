@@ -2463,8 +2463,8 @@ Column {
                     Flip {field:"showWindows";text:Desk.tr("Кнопка обзора окон","Window overview button")}
                     Flip {field:"layout";visible:Wm.niri;text:Desk.tr("Переключатель раскладки Niri","Niri keyboard switcher")}
                     Flip {field:"windowTitle";visible:Desk.p.position===1;text:Desk.tr("Заголовок окна","Window title")}
-                    Section {text:Desk.tr("Порядок модулей","Module order")}
-                    Hint {text:Desk.tr("Меняйте порядок стрелками. Батарея появится на ноутбуке, плеер — при запуске музыки.","Use the arrows to reorder. Battery and player appear when available.")}
+                    Section {text:Desk.tr("Виджеты панели · порядок и видимость","Panel widgets · order and visibility")}
+                    Hint {text:Desk.tr("Нажмите на модуль, чтобы включить или скрыть его. Стрелки меняют порядок. Настройки сохраняются в профиле. Батарея и плеер появляются при наличии источника.","Click a widget to show or hide it, use arrows to reorder. Changes are saved per profile; battery and media appear when available.")}
                     Repeater {
                         model:Desk.p.order
                         Row {
