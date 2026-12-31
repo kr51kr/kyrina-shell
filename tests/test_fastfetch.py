@@ -80,6 +80,11 @@ class FastfetchMigrationTests(unittest.TestCase):
         self.assertFalse((fish / "conf.d/caelestia-fastfetch.fish").exists())
         self.assertEqual((fish / "conf.d/unrelated.fish").read_text(),
                          "set -g greeting welcome\n")
+        icon = self.home / ".local/share/icons/hicolor/64x64/apps/kyrina-shell.png"
+        self.assertEqual(icon.read_bytes(), (self.shell / "kyrina-fastfetch.png").read_bytes())
+        launcher = self.home / ".local/share/applications/kyrina-settings.desktop"
+        self.assertIn("Icon=kyrina-shell", launcher.read_text())
+        self.assertIn("Exec=qs ipc call kyrina settings", launcher.read_text())
         setup = (fish / "config.fish").read_text()
         self.assertIn("set -gx EDITOR nvim", setup)
         self.assertIn("# Disabled by Kyrina Fastfetch", setup)
