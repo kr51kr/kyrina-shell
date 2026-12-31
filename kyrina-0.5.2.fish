@@ -4389,48 +4389,46 @@ printf '%s' 'function kyrina-fetch --description "Kyrina branded Fastfetch"
 end
 ' > "$kyrina_stage/kyrina-fetch.fish"; or exit 1
 printf '%s' '#!/usr/bin/env fish
-# Kyrina primary shell activation; never changes the users login shell.
-set -l config "$HOME/.config"
+# Kyrina primary shell integration. Never changes the users login shell.
+set -l root "$HOME/.config"
 if set -q XDG_CONFIG_HOME; and test -n "$XDG_CONFIG_HOME"
-    set config "$XDG_CONFIG_HOME"
+    set root "$XDG_CONFIG_HOME"
 end
-set -l file ""
-set -l entry ""
+set -l data "$HOME/.local/share/kyrina"
 if set -q HYPRLAND_INSTANCE_SIGNATURE
-    set file "$config/hypr/hyprland.conf"
-    set entry "exec-once = qs -c kyrina-052"
-else if set -q NIRI_SOCKET
-    set file "$config/niri/config.kdl"
-    set entry "spawn-at-startup \"qs\" \"-c\" \"kyrina-052\""
-else
-    echo "Open this tool inside Hyprland or Niri."
-    exit 1
-end
-if not test -f "$file"
-    echo "Compositor config not found: $file"
-    exit 1
-end
-echo "Kyrina will start automatically in future compositor sessions."
-echo "Other panels may still be started by your existing config."
-echo "Review these entries manually before disabling any existing shell."
-grep -nE exec-once|spawn-at-startup|waybar|quickshell|eww|ags "$file"
-read -l -P "Enable Kyrina as the default panel at login? [y/N] " answer
-if not contains -- "$answer" y Y yes YES
-    exit 0
-end
-if grep -Fq "$entry" "$file"
-    echo "Kyrina autostart is already configured."
-else
-    set -l backup "$file.kyrina-backup-"(date +%Y%m%d%H%M%S)
-    cp -p -- "$file" "$backup"; or exit 1
-    if set -q HYPRLAND_INSTANCE_SIGNATURE
-        printf \n# Kyrina Shell autostart\n%s\n "$entry" >> "$file"
-    else
-        printf \n// Kyrina Shell autostart\n%s\n "$entry" >> "$file"
+    set -l helper "$data/configure-hyprland.py"
+    if not test -f "$helper"
+        echo "Kyrina: integration tool missing. Reinstall the updated Kyrina preview." >&2
+        exit 1
     end
-    echo "Backup: $backup"
+    python3 "$helper"; or exit 1
+    read -l -P "Apply backed-up Kyrina startup and slide-top animations? [y/N] " answer < /dev/tty
+    if contains -- "$answer" y Y yes YES
+        python3 "$helper" --apply
+    end
+else if set -q NIRI_SOCKET
+    set -l file "$root/niri/config.kdl"
+    set -l helper "$data/switch-shell.py"
+    if not test -f "$file"; or not test -f "$helper"
+        echo "Kyrina: Niri config or startup helper missing." >&2
+        exit 1
+    end
+    set -l command "spawn-at-startup \"python3\" \"$helper\""
+    echo "Config: $file"
+    read -l -P "Enable Kyrina autostart in Niri? [y/N] " answer < /dev/tty
+    if contains -- "$answer" y Y yes YES
+        if not grep -Fq "$helper" "$file"
+            cp -p "$file" "$file.kyrina-backup-"(date +%Y%m%d%H%M%S); or exit 1
+            echo "" >> "$file"
+            echo "// Kyrina Shell autostart" >> "$file"
+            echo "$command" >> "$file"
+        end
+        echo "Kyrina startup configured for Niri."
+    end
+else
+    echo "Run this tool inside Hyprland or Niri." >&2
+    exit 1
 end
-echo "Configured. Restart the compositor session later to test autostart."
 ' > "$kyrina_stage/kyrina-primary.fish"; or exit 1
 printf '%s' '# Kyrina Fastfetch auto greeting. Disable with: set -Ux KYRINA_NO_FASTFETCH 1
 # Does not modify config.fish or an existing fish_greeting function.
