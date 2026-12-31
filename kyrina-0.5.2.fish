@@ -1941,7 +1941,7 @@ PanelWindow {
                             else if(icon.modelData.app)Desk.runApp(icon.modelData.app)
                             return
                         }
-                        if(icon.modelData.windows?.length && Desk.p.clickSwitch)Wm.cycle(icon.modelData.windows)
+                        if(icon.modelData.windows?.length)Wm.cycle(icon.modelData.windows)
                         else if(icon.modelData.app)Desk.runApp(icon.modelData.app)
                         else if(icon.modelData.live)Wm.cycle(icon.modelData.windows)
                         else if(icon.index===2)Desk.show("windows",dock.screen)
@@ -3026,7 +3026,11 @@ Singleton {
         return key==="kyrina-terminal"?"kyrina-terminal":key.split(".").pop()
     }
     function cycle(list){
-        if(list.length)perform("focus",list[(list.findIndex(x=>x.focused)+1)%list.length].id)
+        if(!list || !list.length)return false
+        const current=list.findIndex(x=>x.focused)
+        const next=list[(current+1)%list.length]
+        perform("focus",next.id)
+        return true
     }
 }
 ' > "$kyrina_stage/Wm.qml"; or exit 1
@@ -3053,7 +3057,12 @@ Item {
         }
         if(!/^(0x)?[0-9a-f]+$/i.test(String(id)))return
         const address="address:"+(id.startsWith("0x")?id:"0x"+id)
-        if(kind==="focus")Hyprland.dispatch("focuswindow "+address)
+        if(kind==="focus"){
+            const win=windows.find(w=>String(w.id).toLowerCase()===String(id).toLowerCase())
+            if(win && Number.isInteger(win.workspace) && win.workspace>0)
+                Hyprland.dispatch("workspace "+win.workspace)
+            Hyprland.dispatch("focuswindow "+address)
+        }
         if(kind==="move" && Number.isInteger(target) && target>0)
             Hyprland.dispatch("movetoworkspacesilent "+target+","+address)
     }
