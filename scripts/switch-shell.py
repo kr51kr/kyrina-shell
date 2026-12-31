@@ -50,6 +50,21 @@ def main():
     if not (os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") or os.environ.get("NIRI_SOCKET")):
         print("Kyrina: requires Hyprland or Niri", file=sys.stderr)
         return 2
+    # Replace legacy Caelestia Fastfetch startup before launching the primary panel.
+    activator = pathlib.Path(__file__).with_name("activate-fastfetch.py")
+    if activator.is_file():
+        try:
+            completed = subprocess.run(
+                [sys.executable, str(activator), "--apply"],
+                check=False, capture_output=True, text=True, timeout=12
+            )
+            if completed.returncode:
+                print("Kyrina Fastfetch activation failed: " +
+                      completed.stderr.strip(), file=sys.stderr)
+            elif completed.stdout.strip():
+                print(completed.stdout.strip())
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(f"Kyrina Fastfetch activation error: {exc}", file=sys.stderr)
     try:
         child = subprocess.Popen(["qs", "-c", TARGET], start_new_session=True)
     except OSError as exc:
