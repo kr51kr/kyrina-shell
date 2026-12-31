@@ -82,6 +82,8 @@ class FastfetchMigrationTests(unittest.TestCase):
                          "set -g greeting welcome\n")
         icon = self.home / ".local/share/icons/hicolor/64x64/apps/kyrina-shell.png"
         self.assertEqual(icon.read_bytes(), (self.shell / "kyrina-fastfetch.png").read_bytes())
+        large_icon = self.home / ".local/share/icons/hicolor/256x256/apps/kyrina-shell.png"
+        self.assertEqual(large_icon.read_bytes(), icon.read_bytes())
         launcher = self.home / ".local/share/applications/kyrina-settings.desktop"
         self.assertIn("Icon=kyrina-shell", launcher.read_text())
         self.assertIn("Exec=qs ipc call kyrina settings", launcher.read_text())
