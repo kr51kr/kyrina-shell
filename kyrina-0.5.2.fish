@@ -783,7 +783,9 @@ Singleton {
     function entryFor(appId){
         const key=Wm.group(appId)
         if(!key)return null
-        return apps.find(a=>a.id===appId)||apps.find(a=>Wm.group(a.id)===key)||null
+        return apps.find(a=>a.id===appId) ||
+            apps.find(a=>Wm.group(a.startupWmClass)===key) ||
+            apps.find(a=>Wm.group(a.id)===key) || null
     }
     function windowIcon(appId){
         const icon=appId==="kyrina-terminal"?"kitty":(entryFor(appId)?.icon||appId||"application-x-executable")
@@ -1793,9 +1795,12 @@ PanelWindow {
         for(const app of Desk.pins)entries.push({app:app,key:Wm.group(app.id),title:app.name})
         const groups=[]
         for(const win of Wm.windows){
-            if(Desk.p.localDock && win.output!==screen?.name)continue
-            const key=Wm.group(win.app)||"window-"+win.id
-            let item=entries.find(x=>x.key===key)||groups.find(x=>x.key===key)
+            const app=Desk.entryFor(win.app)
+            const key=Wm.group(app?.id || win.app)||"window-"+win.id
+            const pinned=entries.find(x=>x.key===key)
+            // Pinned apps stay usable even if their window is on another monitor.
+            if(Desk.p.localDock && win.output!==screen?.name && !pinned)continue
+            let item=pinned || groups.find(x=>x.key===key)
             if(!item){
                 if(!Desk.p.runningApps)continue
                 const app=Desk.entryFor(win.app)
@@ -2048,7 +2053,11 @@ Surface {
     id:cal
     width:parent.width;height:275;color:Desk.card
     property int shift:0
-    readonly property date first:new Date(Desk.now.getFullYear(),Desk.now.getMonth()+shift,1)
+    // Read the system date on every open and update at minute boundaries.
+    property date clockNow:new Date()
+    onVisibleChanged:if(visible){clockNow=new Date();shift=0}
+    Timer {interval:30000;running:cal.visible;repeat:true;onTriggered:cal.clockNow=new Date()}
+    readonly property date first:new Date(clockNow.getFullYear(),clockNow.getMonth()+shift,1)
     Column {
         anchors.fill:parent; anchors.margins:15; spacing:6
         Row {
@@ -2076,7 +2085,7 @@ Surface {
                 Item {
                     id:day
                     required property int modelData
-                    readonly property bool current:cal.shift===0 && modelData===Desk.now.getDate()
+                    readonly property bool current:cal.shift===0 && modelData===cal.clockNow.getDate()
                     width:parent.width/7;height:29
                     Rectangle {anchors.centerIn:parent;width:28;height:28;radius:14;color:Desk.accent;visible:day.current}
                     Txt {anchors.centerIn:parent;text:day.modelData||"";font.pixelSize:13;color:day.current?Desk.ink:Desk.fg}
@@ -3030,8 +3039,10 @@ Singleton {
         if(dest!==undefined && dest!==current.id)perform("workspace",dest)
     }
     function group(appId){
-        const key=String(appId||"").toLowerCase().replace(/\\.desktop$/,"")
-        return key==="kyrina-terminal"?"kyrina-terminal":key.split(".").pop()
+        const key=String(appId||"").trim().toLowerCase().replace(/\\.desktop$/,"")
+        const last=key.split(".").pop()
+        if(key==="kyrina-terminal" || last==="kitty")return "kyrina-terminal"
+        return last || key
     }
     function cycle(list){
         if(!list || !list.length)return false
@@ -3226,14 +3237,14 @@ Item {
                     }
                     Row {
                         x:11;y:72;spacing:6
-                        Btn {glyph:"right";text:Desk.tr("Открыть","Focus");active:slotItem.modelData.focused;onClicked:atlas.choose(slotItem.modelData)}
+                        Btn {glyph:"right";text:Desk.tr("Открыть","Focus");active:Boolean(slotItem.modelData.focused ?? false);onClicked:atlas.choose(slotItem.modelData)}
                         Btn {
                             glyph:"display";soft:true;active:atlas.moveId===slotItem.modelData.id
                             tip:Desk.tr("Перенести на стол","Move to workspace")
                             onClicked:atlas.moveId=active?null:slotItem.modelData.id
                         }
                         Btn {
-                            visible:!!Wm.niri;glyph:"window";active:!!slotItem.modelData.floating
+                            visible:!!Wm.niri;glyph:"window";active:Boolean(slotItem.modelData.floating ?? false)
                             tip:Desk.tr("Плавающее окно","Toggle floating");onClicked:Wm.perform("floating",slotItem.modelData.id)
                         }
                         Btn {
