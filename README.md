@@ -16,6 +16,8 @@
 
 </div>
 
+> **31 December 2026 · Quickshell hotfix** — Corrected Atlas booleans, dynamic calendar date, Hyprland Lua/legacy window focusing, dock app switching, popup slide animation, no-wrap tooltips and panel widget settings. An existing installation is **not updated automatically**. See the [hotfix instructions and rollback guide](docs/HOTFIX-2026-12-31.md). The changes are experimental until tested in a live Wayland session.
+
 ---
 
 ## ◈ A desktop with character
