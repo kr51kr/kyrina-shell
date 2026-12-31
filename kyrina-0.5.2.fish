@@ -1647,9 +1647,9 @@ PanelWindow {
                 required property var modelData
                 readonly property int number:modelData.num
                 readonly property bool current:modelData.active && (!modelData.output || modelData.output===bar.screen?.name)
-                ToolTip.visible:hover.hovered
-                ToolTip.delay:Desk.p.tipDelay
-                ToolTip.text:(modelData.name||Desk.tr("Стол ","Workspace ")+number)+"   ·   "+Wm.windows.filter(v=>v.workspace===modelData.id).length
+                ToolTip.visible:false
+                // Workspace hints are disabled in the narrow bar; the standard ToolTip
+                // inherited the 40px cell width and wrapped into vertical text.
                 width:bar.vertical?bar.inside:bar.cell;height:bar.vertical?bar.cell:bar.inside
                 radius:11;color:hover.hovered?Desk.card:"transparent"
                 Rectangle {
@@ -1887,9 +1887,8 @@ PanelWindow {
                 x:dock.side?11:17+index*(width+dock.gap)
                 y:dock.side?17+index*(height+dock.gap):11
                 z:hover.hovered?3:1
-                ToolTip.text:modelData.title+(modelData.windows?.length?\'  ·  \'+modelData.windows.length:\'\')
-                ToolTip.visible:hover.hovered && Desk.p.names
-                ToolTip.delay:Desk.p.tipDelay
+                ToolTip.visible:false
+                // Draw a fixed-width, single-line tooltip in a later overlay layer.
                 Item {
                     width:parent.width;height:width
                     scale:1+icon.proximity*Desk.p.zoom/100
@@ -1901,7 +1900,7 @@ PanelWindow {
                     Image {
                         anchors.fill:parent
                         visible:!!icon.modelData.app || !!icon.modelData.live
-                        source:icon.modelData.live?Desk.windowIcon(icon.modelData.appId):icon.modelData.app?Quickshell.iconPath(icon.modelData.app.icon,"application-x-executable"):""
+                        source:icon.modelData.app?Quickshell.iconPath(icon.modelData.app.icon||icon.modelData.app.id,"application-x-executable"):icon.modelData.live?Desk.windowIcon(icon.modelData.appId):""
                         sourceSize.width:128;sourceSize.height:128
                     }
                     Rectangle {
@@ -2123,7 +2122,7 @@ Flickable {
         Row {
             spacing:6
             Btn {soft:true;glyph:"window";text:Desk.tr("Окна","Windows")+"  "+Wm.windows.length;onClicked:Desk.show("windows",hub.monitor)}
-            Btn {visible:Wm.niri;glyph:"grid";soft:true;text:Desk.tr("Обзор Niri","Niri overview");onClicked:{Desk.dismiss();Wm.perform("overview")}}
+            Btn {visible:!!Wm.niri;glyph:"grid";soft:true;text:Desk.tr("Обзор Niri","Niri overview");onClicked:{Desk.dismiss();Wm.perform("overview")}}
         }
         Hint {visible:!!Wm.issue || !Wm.ready;text:Wm.issue||Wm.name+Desk.tr(" · ожидание подключения"," · connecting")}
         Hint {visible:!!Desk.error;text:Desk.error}
@@ -2685,7 +2684,7 @@ PanelWindow {
                     sheet.height/(popupRoot.hub?310:popupRoot.apps?360:440)))
                 transformOrigin:Item.TopLeft
                 scale:ratio
-                width:parent.width/ratio;height:parent.height/ratio
+                width:sheet.width/ratio;height:sheet.height/ratio
             Launcher {
                 id:finder
                 visible:popupRoot.apps;monitor:popupRoot.screen
@@ -3217,11 +3216,11 @@ Item {
                             onClicked:atlas.moveId=active?null:slotItem.modelData.id
                         }
                         Btn {
-                            visible:Wm.niri;glyph:"window";active:slotItem.modelData.floating
+                            visible:!!Wm.niri;glyph:"window";active:!!slotItem.modelData.floating
                             tip:Desk.tr("Плавающее окно","Toggle floating");onClicked:Wm.perform("floating",slotItem.modelData.id)
                         }
                         Btn {
-                            visible:Wm.niri;glyph:"expand";tip:Desk.tr("На весь экран","Fullscreen")
+                            visible:!!Wm.niri;glyph:"expand";tip:Desk.tr("На весь экран","Fullscreen")
                             onClicked:{Desk.dismiss();Wm.perform("full",slotItem.modelData.id)}
                         }
                     }
