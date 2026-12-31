@@ -18,7 +18,7 @@ if not test -f "$target/shell.qml"
     echo "Kyrina not installed at $target" >&2
     exit 1
 end
-set -l names Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml Studio.qml Backdrop.qml Bar.qml QuickSetup.qml GlassSettings.qml SessionSettings.qml wallpaper-watch.py kyrina-primary.fish
+set -l names Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml Studio.qml Backdrop.qml Bar.qml QuickSetup.qml GlassSettings.qml SessionSettings.qml wallpaper-watch.py kyrina-primary.fish kyrina-fastfetch.png
 if test "$mode" = --check
     echo "Kyrina patch target: $target"
     printf "  %s\n" $names
@@ -33,7 +33,11 @@ set -l stage (mktemp -d)
 or exit 1
 set -l base https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/src
 for name in $names
-    curl -fsSL "$base/$name" -o "$stage/$name"
+    set -l source "$base/$name"
+    if test "$name" = kyrina-fastfetch.png
+        set source https://raw.githubusercontent.com/kr51kr/kyrina-shell/main/assets/kyrina-logo.png
+    end
+    curl -fsSL "$source" -o "$stage/$name"
     or begin
         echo "Download failed: $name; nothing changed." >&2
         rm -rf -- "$stage"
