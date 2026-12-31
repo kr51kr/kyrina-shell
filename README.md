@@ -16,6 +16,8 @@
 
 </div>
 
+> **31 December 2026 · Kyrina Fastfetch & adaptive wallpaper colors** — Caelestia Fastfetch greetings are backed up and replaced with Kyrina's own logo, Fish function and default config. External swww/hyprpaper/swaybg/Waypaper wallpaper colors drive the dock and bar. Added first-entry animations, restored Kyrina branding and addressed Overlay/Grid warnings. [Update existing installations and read rollback notes](docs/FASTFETCH-PALETTE-2026-12-31.md). Experimental until live Wayland validation.
+>
 > **31 December 2026 · Quickshell hotfix** — Corrected Atlas booleans, dynamic calendar date, Hyprland Lua/legacy window focusing, dock app switching, popup slide animation, no-wrap tooltips and panel widget settings. An existing installation is **not updated automatically**. See the [hotfix instructions and rollback guide](docs/HOTFIX-2026-12-31.md). The changes are experimental until tested in a live Wayland session.
 
 ---
