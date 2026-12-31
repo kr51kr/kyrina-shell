@@ -25,13 +25,23 @@ jobs:
           test -s kyrina-0.5.2/kyrina-fastfetch.png
       - name: Verify packaged QML matches published sources
         run: |
-          for f in Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml Studio.qml Backdrop.qml Bar.qml QuickSetup.qml GlassSettings.qml SessionSettings.qml wallpaper-watch.py kyrina-primary.fish; do
+          for f in Atlas.qml CalendarBox.qml Wm.qml Desk.qml Dock.qml HyprBridge.qml Btn.qml Overlay.qml Studio.qml Backdrop.qml Bar.qml Glyph.qml QuickSetup.qml GlassSettings.qml SessionSettings.qml wallpaper-watch.py kyrina-primary.fish; do
             diff -u "src/$f" "kyrina-0.5.2/$f"
           done
       - name: Check Fastfetch migration and wallpaper adapters
         run: |
           python3 -m py_compile scripts/activate-fastfetch.py scripts/wallpaper-watch.py
           python3 scripts/wallpaper-watch.py --once
+      - name: Verify official Kyrina logo embedded in installer
+        run: |
+          cmp assets/kyrina-logo.png kyrina-0.5.2/kyrina-fastfetch.png
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("assets/kyrina-logo.png").read_bytes()
+          assert p[:8] == b"\\x89PNG\\r\\n\\x1a\\n"
+          assert len(p) > 1000
+          print("Kyrina logo matches packaged PNG")
+          PY
       - name: Run QML regression contract tests
         run: node tests/qml-regressions.cjs
       - name: Test Hyprland config generation
