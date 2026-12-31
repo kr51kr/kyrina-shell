@@ -156,8 +156,15 @@ PanelWindow {
                         color:icon.index===0?Desk.accent:icon.index===1?"#211e33":Desk.subtle
                         radius:width*Desk.p.dockRound/100
                         Glyph {
+                            visible:icon.index!==0
                             anchors.centerIn:parent;glyph:icon.modelData.icon||"apps";px:Math.round(parent.width*.56)
-                            ink:icon.index===0?Desk.ink:icon.index===1?"#d9ceff":Desk.accent
+                            ink:icon.index===1?"#d9ceff":Desk.accent
+                        }
+                        Image {
+                            visible:icon.index===0
+                            anchors.centerIn:parent;width:parent.width*.78;height:width
+                            fillMode:Image.PreserveAspectFit
+                            source:Qt.resolvedUrl("kyrina-fastfetch.png")
                         }
                     }
                 }
