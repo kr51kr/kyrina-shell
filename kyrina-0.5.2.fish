@@ -1658,9 +1658,12 @@ PanelWindow {
                     width:w.current && !bar.vertical?Desk.p.dotWide:Desk.p.dotSmall
                     height:w.current && bar.vertical?Desk.p.dotWide:Desk.p.dotSmall
                     color:w.modelData.urgent?"#ff907b":w.current?Desk.accent:w.modelData.used?Desk.mute:Desk.alphaColor(Desk.mute,Desk.p.dotIdle/100)
-                    radius:Desk.p.dotSmall/2
-                    Behavior on width {NumberAnimation{duration:Desk.p.motion}}
-                    Behavior on height {NumberAnimation{duration:Desk.p.motion}}
+                    radius:Math.min(width,height)/2
+                    scale:w.current?1.12:0.82
+                    Behavior on scale {NumberAnimation{duration:Math.max(120,Desk.p.motion);easing.type:Easing.OutBack}}
+                    Behavior on color {ColorAnimation{duration:Math.max(120,Desk.p.motion)}}
+                    Behavior on width {NumberAnimation{duration:Math.max(120,Desk.p.motion);easing.type:Easing.InOutCubic}}
+                    Behavior on height {NumberAnimation{duration:Math.max(120,Desk.p.motion);easing.type:Easing.InOutCubic}}
                 }
                 Txt {
                     visible:!Desk.p.dots; anchors.centerIn:parent;text:w.number
@@ -1917,7 +1920,12 @@ PanelWindow {
                     visible:Desk.p.markers&&!!icon.modelData.windows?.length
                     readonly property bool active:icon.modelData.windows?.some(w=>w.focused)??false
                     color:active?Desk.accent:Desk.mute;radius:3
+                    opacity:active?1:0.65
                     width:!dock.side&&active?Desk.p.markerLength:Desk.p.markerWidth;height:dock.side&&active?Desk.p.markerLength:Desk.p.markerWidth
+                    Behavior on width {NumberAnimation{duration:Math.max(120,Desk.p.motion);easing.type:Easing.OutCubic}}
+                    Behavior on height {NumberAnimation{duration:Math.max(120,Desk.p.motion);easing.type:Easing.OutCubic}}
+                    Behavior on color {ColorAnimation{duration:Math.max(120,Desk.p.motion)}}
+                    Behavior on opacity {NumberAnimation{duration:Math.max(120,Desk.p.motion)}}
                     x:dock.side?(dock.leftEdge?-7:parent.width+3):(parent.width-width)/2
                     y:dock.side?(parent.height-height)/2:parent.height+3
                 }
