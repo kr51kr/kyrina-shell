@@ -36,6 +36,16 @@ class HyprlandIntegrationTests(unittest.TestCase):
         self.assertIn("exec-once = waybar", result)
         self.assertNotIn("exec-once = qs -c kyrina-052", result)
 
+    def test_old_python_kyrina_startup_deduplicated(self):
+        from pathlib import Path
+        launcher = Path("/home/user/.local/share/kyrina/switch-shell.py")
+        initial = ("exec-once = waybar\\n"
+                   "exec-once = python3 /home/user/.local/share/kyrina/switch-shell.py\\n")
+        result = module["build_main"](initial, False,
+                 Path("/tmp/kyrina-animations.conf"), launcher)
+        self.assertEqual(result.count("exec-once = python3 "), 1)
+        self.assertIn("exec-once = waybar", result)
+
     def test_legacy_namespace_syntax_versions(self):
         old = module["fragment_text"](False, (0, 52))
         current = module["fragment_text"](False, (0, 54))
