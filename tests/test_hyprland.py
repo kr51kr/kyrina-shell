@@ -39,8 +39,8 @@ class HyprlandIntegrationTests(unittest.TestCase):
     def test_old_python_kyrina_startup_deduplicated(self):
         from pathlib import Path
         launcher = Path("/home/user/.local/share/kyrina/switch-shell.py")
-        initial = ("exec-once = waybar\\n"
-                   "exec-once = python3 /home/user/.local/share/kyrina/switch-shell.py\\n")
+        initial = ("exec-once = waybar\n"
+                   "exec-once = python3 /home/user/.local/share/kyrina/switch-shell.py\n")
         result = module["build_main"](initial, False,
                  Path("/tmp/kyrina-animations.conf"), launcher)
         self.assertEqual(result.count("exec-once = python3 "), 1)
