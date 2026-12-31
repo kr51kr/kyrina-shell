@@ -72,6 +72,9 @@ def get_operations(home, root, shell):
     files[share / "icons" / "hicolor" / "64x64" / "apps" / "kyrina-shell.png"] = (
         safe_read(shell / "kyrina-fastfetch.png")
     )
+    files[share / "icons" / "hicolor" / "256x256" / "apps" / "kyrina-shell.png"] = (
+        safe_read(shell / "kyrina-fastfetch.png")
+    )
     desktop_entry = """[Desktop Entry]
 Version=1.0
 Type=Application
